@@ -497,6 +497,21 @@ PINS = [
          foot='Names + year on a glass heart ornament',
          title='Mr and Mrs Keepsake Ornament – First Christmas Together, Names and Year',
          desc='Next to the wedding album, a little keepsake for your first Christmas as a married couple: a glass heart ornament with your names, the year and gold snowflakes. A thoughtful anniversary, wedding or engagement gift. Free shipping to the USA and Canada.'),
+    dict(num=98, src='digital/christmas_games/ads/family1_ad_2000.jpg', listing=4628251389, board='Christmas Gift Ideas',
+         kicker='PRINTABLE CHRISTMAS GAMES', head='Family Game Night, Ready for Christmas',
+         foot="50 printable games · English + German · print tonight",
+         title="Christmas Party Games Printable – 50 Family Games, Trivia, Bingo, Emoji Quiz PDF",
+         desc="50 printable Christmas games in one download: trivia, picture bingo with 20 cards, emoji quizzes, word search, mazes, Would You Rather, gift exchange games and more. For kids, teens and adults – perfect for family game night, Christmas Eve and holiday parties. Instant PDF in US Letter and A4, German version included. Lifestyle photo with AI-generated people; the game pages are the real printables."),
+    dict(num=99, src='digital/christmas_games/ads/friends1_ad_2000.jpg', listing=4628251389, board='Christmas Gift Ideas',
+         kicker='CHRISTMAS PARTY BINGO', head='Picture Bingo for Your Christmas Party',
+         foot="20 different cards · calling cards · instant PDF",
+         title="Christmas Bingo Printable – 20 Picture Cards for Office, Friends and Family Parties",
+         desc="Bring the laughs to your Christmas party: printable picture bingo with 20 different cards and calling cards for the host, plus 49 more party games like trivia, Never Have I Ever, emoji quizzes and a gift exchange dice game. Print at home in minutes. US Letter and A4, German version included. Lifestyle photo with AI-generated people; the bingo cards are the real printables."),
+    dict(num=100, src='digital/christmas_games/ads/flatlay1_ad_2000.jpg', listing=4628251389, board='Christmas Gift Ideas',
+         kicker='50 GAMES IN ONE PDF', head='Trivia, Emoji Quizzes, Bingo and More',
+         foot="For kids, teens & adults · answer keys included",
+         title="50 Printable Christmas Games – Trivia, Emoji Quiz, Bingo, Word Search, Party Game Bundle",
+         desc="A whole Christmas party in one PDF: 50 printable games with answer keys, score sheet and winner certificates. Christmas trivia, fact or fiction, emoji song quiz, picture bingo, word search, secret code, mazes, picture sudoku, charades cards and gift exchange games. Instant download, print as many as you need for your party. US Letter, A4 and a German version."),
 ]
 
 
