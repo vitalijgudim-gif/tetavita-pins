@@ -378,7 +378,7 @@ def steps_photo(p):
     im = Image.new("RGB", (W, H), CREAM)
     y = _title(im, p) + 30
     d = ImageDraw.Draw(im)
-    fn, ft, fd = font(F_HEAD, 54), font(F_BOLD, 44), font(F_BODY, 36)
+    fn, ft, fd = font(F_HEAD, 54), font(F_BOLD, 44), font(F_BODY, p.get("desc_size", 36))
     for i, (t, desc) in enumerate(p["steps"], 1):
         d.ellipse((60, y, 140, y + 80), fill=GREEN)
         d.text((100 - text_w(d, str(i), fn) / 2, y + 6), str(i), font=fn, fill=WHITE)
@@ -392,7 +392,7 @@ def steps_photo(p):
     d = ImageDraw.Draw(im)
     f = font(F_BOLD, 36)
     tw = text_w(d, p["badge"], f) + 52
-    pill(d, (W - tw) // 2, H - 112, p["badge"], f, GREEN, WHITE)
+    pill(d, (W - tw) // 2, ph_top + 30 if p.get("badge_top") else H - 112, p["badge"], f, GREEN, WHITE)
     return im
 
 
@@ -666,6 +666,114 @@ PINS.update({
               desc="Family coloring pages drawn from your own photos: parents and kids by the Christmas tree, ready to color together. Send 10 photos and get a custom coloring book with your title on the cover and each original photo next to its page. A keepsake gift for grandparents. Free shipping to the US and Canada.",
               alt="Black and white coloring page of a family with two kids by a Christmas tree, drawn from their photo",
               ai=True, ai_person=True),
+})
+
+
+# ---- 4.12: New Year's Eve Oracle 2027 (4632276995), pins 132-134 + video pin 135 (Metricool only) ----
+ORA = 4632276995
+ORA_SRC = "digital/silvester_orakel/pin_src/"
+PINS.update({
+    132: dict(listing=ORA, layout="full_bleed", src=ORA_SRC + "pin_hero.jpg", fx=0.53, fy=0.5,
+              board_id=B_GIFTN, panel_y=110, head_size=94,
+              head=["New Year's Eve", "Party Game"], sub="the first 3 words reveal your 2027",
+              badge=DL + " · Printable", badge_y=1418,
+              title="New Year's Eve Party Game Printable – NYE Word Search Oracle 2027, Party Favor",
+              desc="A New Year's Eve party game printable for your NYE table: every guest gets a word search oracle card, and the first 3 words they find reveal their 2027. Slide a sparkler through the two slits for a sweet last-minute party favor. 4 designs in kraft and white, in English, German, Dutch and French. Instant PDF download, sparklers not included.",
+              alt="Printable New Year's Eve oracle word search cards with a lit sparkler on a dark party table",
+              ai=True, ai_person=False),
+    133: dict(listing=ORA, layout="steps_photo", photo=ORA_SRC + "pin_table.jpg", fx=0.5, fy=0.56,
+              board_id=B_GIFTN,
+              head=["Easy NYE", "Party Favor"], sub="a sparkler oracle card in 3 steps", head_size=104,
+              steps=[("Print and cut", "4 cards per page, kraft or white"),
+                     ("Add a sparkler", "slide it through the two slits"),
+                     ("Play at midnight", "the first 3 words reveal your 2027")],
+              badge=DL + " · PDF",
+              title="Easy NYE Party Favor – Sparkler Oracle Card in 3 Steps, New Year's Eve Party Idea",
+              desc="An easy NYE party favor in 3 steps: print and cut our New Year's Eve oracle cards, slide a sparkler through the two slits and play at midnight, when the first 3 words each guest finds reveal their 2027. A simple New Year's Eve party idea for family and friends. Printable PDF in 4 languages, sparklers not included.",
+              alt="Three steps to make a sparkler party favor above New Year's Eve oracle cards on a dinner plate",
+              ai=True, ai_person=False),
+    134: dict(listing=ORA, layout="page", src=ORA_SRC + "card_de_kraft.png",
+              board_id=B_GIFTN,
+              head=["Silvester Orakel", "2027"], sub="Wortsuche zum Ausdrucken", badge="Sofort-Download · PDF",
+              title="Silvester Orakel 2027 zum Ausdrucken – Wortsuche-Partyspiel und Mitbringsel zum Jahreswechsel",
+              desc="Silvester Orakel 2027 als Druckvorlage: Jeder Gast bekommt eine Wortsuche-Karte, und die ersten 3 Wörter, die er findet, verraten sein Jahr 2027. Steckt man eine Wunderkerze durch die zwei Schlitze, wird daraus ein schnelles Mitbringsel. 4 Motive in Kraftpapier-Optik und Weiß, auf Deutsch, Englisch, Niederländisch und Französisch. Sofort-Download als PDF, Wunderkerzen nicht enthalten.",
+              alt="Silvester Orakel 2027 Karte in Kraftpapier-Optik mit Sektgläsern und Buchstabengitter",
+              ai=True, ai_person=False),
+})
+
+def cards3(p):
+    """Three card fronts (design choice): two on top, one below in the middle."""
+    im = Image.new("RGB", (W, H), CREAM)
+    y = _title(im, p) + 40
+    cw, ch = 316, 442
+    for src, (x, yy) in zip(p["srcs"], [(W // 2 - cw - 40, y), (W // 2 + 40, y), ((W - cw) // 2, y + ch + 16)]):
+        c = Image.open(SHOP / src).convert("RGB").resize((cw, ch), Image.LANCZOS)
+        shadow_paste(im, c, (x, yy), radius=6, blur=18, alpha=80, offset=(0, 10))
+    brand_mark(im)
+    _bottom_badge(im, p)
+    return im
+
+
+LAYOUTS["cards3"] = cards3
+
+# ---- 4.12: Lunar New Year Cards 2027 (pins 136-142, video pin 140; Lunar New Year = Sat 6.02.2027, order by ~15.01) ----
+LNY = 4632324034
+LNYM = "lunar_new_year/mockups/out/"
+B_CARDS = "Lunar New Year Cards & Ideas"  # board created 4.12
+LNY_AI = dict(ai=True, ai_person=False)  # goat art and scenes: Leonardo (disclosed in the listing)
+
+PINS.update({
+    136: dict(listing=LNY, layout="full_bleed", src=LNYM + "02_shelf_A.jpg", fx=0.5, fy=0.5,
+              slot="2026-12-19T09:00:00", board_id=B_CARDS, panel_y=110, head_size=96,
+              head=["Lunar New Year", "Cards 2027"], sub="Year of the Goat · set of 10", badge=FS, badge_y=1360,
+              title="Lunar New Year Cards 2027 – Year of the Goat Greeting Cards, Set of 10 with Envelopes",
+              desc="Lunar New Year cards 2027 for the Year of the Goat: a set of 10 folded 5 x 7 in greeting cards with envelopes, printed for you and shipped to your door. A warm greeting is printed inside, the left side is blank for your own note. Choose a cute goat with red lanterns, a red papercut goat or a golden goat with peonies. Free shipping to the US and Canada.",
+              alt="Lunar New Year greeting card with a cute white goat and red lanterns standing on a shelf with oranges and lanterns",
+              **LNY_AI),
+    137: dict(listing=LNY, layout="cards3",
+              srcs=["lunar_new_year/ai_front_A.png", "lunar_new_year/ai_front_B.png", "lunar_new_year/ai_front_C.png"],
+              slot="2026-12-21T20:30:00", board_id=B_CARDS,
+              head=["Lunar New Year", "Card Designs"], sub="3 styles · 10 cards per pack", head_size=96, badge=FS,
+              title="Lunar New Year Card Designs 2027 – Cute, Papercut and Golden Year of the Goat Cards",
+              desc="Lunar New Year card designs for 2027, the Year of the Goat: a cute white goat with red lanterns, a red papercut goat on a golden moon and a golden goat with peonies on dark green. Each pack has 10 folded 5 x 7 in cards of one design with envelopes, so you can mix packs for family, friends and coworkers. Free shipping to the US and Canada.",
+              alt="Three Lunar New Year 2027 card designs: cute goat with lanterns, red papercut goat and golden goat with peonies",
+              **LNY_AI),
+    138: dict(listing=LNY, layout="steps_photo", photo=LNYM + "02_shelf_B.jpg", fx=0.5, fy=0.45,
+              slot="2026-12-27T16:30:00", board_id=B_CARDS,
+              head=["What to Write in a", "Lunar New Year Card"], head_size=80, desc_size=40, badge_top=True,
+              steps=[("Wishing you good health", "and happiness in the Year of the Goat"),
+                     ("May the new year bring you", "peace, joy and good fortune"),
+                     ("Sending warm wishes", "for a bright and prosperous 2027")],
+              badge=FS,
+              title="What to Write in a Lunar New Year Card – Simple Wishes for the Year of the Goat 2027",
+              desc="What to write in a Lunar New Year card: short and warm wishes for family, friends and coworkers, like wishing good health and happiness in the Year of the Goat or peace, joy and good fortune in 2027. Our Lunar New Year cards come with a greeting printed inside and a blank side for your own message. Set of 10 with envelopes, free shipping to the US and Canada.",
+              alt="Three Lunar New Year card wishes above a red papercut goat greeting card on a shelf with lanterns",
+              **LNY_AI),
+    139: dict(listing=LNY, layout="full_bleed", src=LNYM + "01_flatlay_ABC.jpg", fx=0.5, fy=0.5,
+              slot="2026-12-30T09:00:00", board_id=B_CARDS, panel_y="bottom", panel_alpha=245, head_size=88,
+              head=["Chinese New Year", "Cards Set of 10"], sub="10 cards of one design + envelopes", badge=FS, badge_y=110,
+              title="Chinese New Year Cards Set of 10 – Year of the Goat 2027 Greeting Cards with Envelopes",
+              desc="Chinese New Year cards in a set of 10 for the Year of the Goat 2027: folded 5 x 7 in greeting cards with envelopes, a greeting printed inside and room for your own note. Choose one of three designs, from cute to elegant (10 cards of one design per set), great for family, teachers, clients and coworkers. Printed for you and shipped free to the US and Canada.",
+              alt="Three Year of the Goat greeting cards on a wooden table with mandarins, red berries and a red ribbon",
+              **LNY_AI),
+    141: dict(listing=LNY, layout="steps_photo", photo=LNYM + "01_flatlay_ABC.jpg", fx=0.5, fy=0.55,
+              slot="2027-01-06T20:30:00", board_id=B_CARDS,
+              head=["When Is Lunar", "New Year 2027?"], head_size=92, desc_size=40,
+              steps=[("Saturday, February 6", "Lunar New Year day 2027"),
+                     ("Year of the Fire Goat", "the goat follows the Year of the Horse"),
+                     ("Order cards by January 15", "for the best chance of delivery by Feb 6")],
+              badge=FS,
+              title="When Is Lunar New Year 2027? February 6 – Year of the Fire Goat Cards and Wishes",
+              desc="When is Lunar New Year 2027? It falls on Saturday, February 6, 2027, and starts the Year of the Fire Goat after the Year of the Horse. Plan your Lunar New Year cards early: order our Year of the Goat greeting cards by January 15 for the best chance of delivery by February 6. Set of 10 folded cards with envelopes, free shipping to the US and Canada.",
+              alt="Lunar New Year 2027 facts: February 6, Year of the Fire Goat, above three goat greeting cards on a table",
+              **LNY_AI),
+    142: dict(listing=LNY, layout="full_bleed", src=LNYM + "02_shelf_C.jpg", fx=0.5, fy=0.5,
+              slot="2027-01-09T16:30:00", board_id=B_CARDS, panel_y=110, head_size=96,
+              head=["Year of the Goat", "Greeting Cards"], sub="golden goat & peonies design", badge=FS, badge_y=1360,
+              title="Year of the Goat Greeting Cards – Golden Goat Lunar New Year 2027 Card Set of 10",
+              desc="Year of the Goat greeting cards for Lunar New Year 2027: a golden goat among peonies and red lanterns on deep green, with Happy Lunar New Year in elegant script. A set of 10 folded 5 x 7 in cards with envelopes, greeting printed inside and a blank side for your note. Elegant cards for clients, family and friends. Free shipping to the US and Canada.",
+              alt="Elegant Lunar New Year card with a golden goat and peonies on dark green, standing on a shelf with red lanterns",
+              **LNY_AI),
 })
 
 
