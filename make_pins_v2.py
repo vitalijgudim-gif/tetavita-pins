@@ -250,7 +250,84 @@ def tips(p):
     return im
 
 
-LAYOUTS = dict(full_bleed=full_bleed, checklist=checklist, tips=tips)
+def _title(im, p, y=110):
+    d = ImageDraw.Draw(im)
+    fh = font(F_HEAD, p.get("head_size", 92))
+    for ln in p["head"]:
+        centered(d, y, ln, fh, INK)
+        y += fh.size + 12
+    if p.get("sub"):
+        centered(d, y + 4, p["sub"], font(F_BOLD, 44), TERRA)
+        y += 68
+    return y
+
+
+def _paper(path, w, max_h=None, border=0):
+    """A printable page as a sheet of paper (white, thin edge)."""
+    pg = Image.open(SHOP / path).convert("RGB")
+    h = round(pg.height * w / pg.width)
+    if max_h and h > max_h:
+        h = max_h
+        w = round(pg.width * h / pg.height)
+    pg = pg.resize((w, h), Image.LANCZOS)
+    if border:
+        fr = Image.new("RGB", (w + 2 * border, h + 2 * border), WHITE)
+        fr.paste(pg, (border, border))
+        pg = fr
+    ImageDraw.Draw(pg).rectangle((0, 0, pg.width - 1, pg.height - 1), outline=(225, 218, 208), width=2)
+    return pg
+
+
+def _bottom_badge(im, p, y=None):
+    d = ImageDraw.Draw(im)
+    f = font(F_BOLD, 36)
+    tw = text_w(d, p["badge"], f) + 52
+    pill(d, (W - tw) // 2, y or H - 112, p["badge"], f, GREEN, WHITE)
+
+
+def page(p):
+    """One printable page, big, as the pin (how top coloring/printable pins look)."""
+    im = Image.new("RGB", (W, H), CREAM)
+    y = _title(im, p) + 26
+    pg = _paper(p["src"], 800, max_h=H - y - 150)
+    shadow_paste(im, pg, ((W - pg.width) // 2, y), radius=6, blur=18, alpha=70, offset=(0, 10))
+    brand_mark(im)
+    _bottom_badge(im, p)
+    return im
+
+
+def grid(p):
+    """2 x 2 printable pages: shows what is inside."""
+    im = Image.new("RGB", (W, H), CREAM)
+    y = _title(im, p) + 24
+    gap = 26
+    cw = (W - 100 - gap) // 2
+    ch = (H - y - 150 - gap) // 2
+    for i, s in enumerate(p["srcs"][:4]):
+        pg = _paper(s, cw, max_h=ch)
+        x = 50 + (i % 2) * (cw + gap) + (cw - pg.width) // 2
+        yy = y + (i // 2) * (ch + gap) + (ch - pg.height) // 2
+        shadow_paste(im, pg, (x, yy), radius=6, blur=14, alpha=60, offset=(0, 8))
+    brand_mark(im)
+    _bottom_badge(im, p)
+    return im
+
+
+def fullpage(p):
+    """Coloring page on the whole pin, no frame: the 'useful' pin (standard 7a)."""
+    im = Image.new("RGB", (W, H), WHITE)
+    pg = Image.open(SHOP / p["src"]).convert("RGB")
+    top, bot = 70, 130
+    s = min(W / pg.width, (H - top - bot) / pg.height)
+    pg = pg.resize((round(pg.width * s), round(pg.height * s)), Image.LANCZOS)
+    im.paste(pg, ((W - pg.width) // 2, top + (H - top - bot - pg.height) // 2))
+    d = ImageDraw.Draw(im)
+    centered(d, H - bot + 28, p["line"], font(F_HEAD, 48), INK)
+    brand_mark(im)
+    return im
+
+
+LAYOUTS = dict(full_bleed=full_bleed, checklist=checklist, tips=tips, page=page, grid=grid, fullpage=fullpage)
 
 BP = 4629140857
 BOARD_BP = "Budget Planner & Money Tips"
@@ -324,6 +401,98 @@ PINS = {
               ai=False, ai_person=False),
 }
 
+# ---- 4.12: redo of 12 scheduled digital pins (11.12-29.12), same Metricool slots ----
+B_COLOR = "228909662249403820"   # Christmas Coloring Pages
+B_GIFT = "228909662249394278"    # Christmas Gift Ideas
+SV2 = "pinterest_pins/src_v2/"
+COZY = "cozy_moments/01_Исходники/png/"
+ZOD = "pinterest_pins/src_digital/"
+KAW, COZ, ACT, SAN, TAG, ZPD = 4623325332, 4624058793, 4624076778, 4627151772, 4627065765, 4626863490
+DL = "Instant Download"
+
+PINS.update({
+    108: dict(listing=KAW, layout="page", src=SV2 + "kaw_p22.png", replaces=445683599, slot="2026-12-11T12:00:00", board_id=B_COLOR,
+              head=["Kawaii Christmas", "Coloring Pages"], sub="51 cute animals to print at home", badge="51 pages · " + DL,
+              title="Kawaii Christmas Coloring Pages – 51 Cute Animals, Printable PDF for Kids",
+              desc="Kawaii Christmas coloring pages with 51 cute animals: a panda on a toy train, a puppy with a present, a fox in a wreath and more. One big design per page with bold, clean lines. Instant PDF download in US Letter and A4, print at home as often as you like. A happy, screen-free Christmas break activity.",
+              alt="Kawaii Christmas coloring page of a cute panda driving a toy train full of presents",
+              ai=True, ai_person=False),
+    109: dict(listing=KAW, layout="grid", srcs=[SV2 + "kaw_p12.png", SV2 + "kaw_p32.png", SV2 + "kaw_p38.png", SV2 + "kaw_p44.png"],
+              replaces=445685290, slot="2026-12-17T12:00:00", board_id=B_COLOR,
+              head=["Cute Christmas", "Coloring Pages"], sub="for kids, teens and grown-ups", badge="51 pages · " + DL,
+              title="Cute Christmas Coloring Pages for Kids and Teens – Kawaii Animals Printable PDF",
+              desc="Cute Christmas coloring pages that kids, teens and adults enjoy together: a little dragon by the tree, a skating tiger, a puppy with a gift and a hedgehog with a snowball. 51 kawaii animals in one printable PDF, US Letter and A4. Instant download, print your favorites again for a family coloring night.",
+              alt="Four kawaii Christmas coloring pages: a dragon by a tree, a skating tiger, a puppy with a gift and a hedgehog with a snowball",
+              ai=True, ai_person=False),
+    110: dict(listing=KAW, layout="fullpage", line="Christmas Eve Coloring Page", src=SV2 + "kaw_p20.png", replaces=445685373, slot="2026-12-20T12:00:00", board_id=B_COLOR,
+              head=["Christmas Eve", "Coloring Pages"], sub="print tonight, color together", badge="51 pages · " + DL,
+              title="Christmas Eve Coloring Pages for the Family – Kawaii Animals, Printable PDF",
+              desc="Christmas Eve coloring pages for the whole family: a hedgehog under the Christmas tree, stockings by the fireplace, friends around a snowman. 51 kawaii designs in a printable PDF, instant download in US Letter and A4. Print tonight and color together while you wait for Santa.",
+              alt="Coloring page of a sleeping hedgehog hugging a teddy bear under a decorated Christmas tree",
+              ai=True, ai_person=False),
+    111: dict(listing=COZ, layout="fullpage", line="Easy Coloring Page for Adults", src=COZY + "page_01.png", replaces=445684415, slot="2026-12-13T12:00:00", board_id=B_COLOR,
+              head=["Easy Coloring Pages", "for Adults"], sub="big, simple, cozy designs", badge="50 pages · " + DL,
+              title="Easy Coloring Pages for Adults and Seniors – Big Simple Cozy Designs, Printable PDF",
+              desc="Easy coloring pages for adults, seniors and beginners: big, simple designs with bold lines, like a warm fireplace, sleepy pets, a garden and a cozy kitchen. 50 printable pages in one PDF, US Letter and A4, one design per page. Instant download, a calm and screen-free winter hobby and a lovely gift for grandma.",
+              alt="Simple coloring page of a cozy fireplace with logs and a picture above it",
+              ai=True, ai_person=False),
+    112: dict(listing=COZ, layout="grid", srcs=[COZY + "page_04.png", COZY + "page_05.png", COZY + "page_06.png", COZY + "page_07.png"],
+              replaces=445685347, slot="2026-12-19T12:00:00", board_id=B_GIFT,
+              head=["Printable Coloring", "Book for Adults"], sub="a last-minute gift you print tonight", badge="50 pages · " + DL,
+              title="Printable Coloring Book for Adults – Last Minute Cozy Gift, Instant Download",
+              desc="A printable coloring book for adults, ready a minute after purchase: a plant by the window, a sleeping cat and puppy, knitted socks and a cozy bedroom. 50 easy coloring pages with bold lines plus a color cover, US Letter and A4 PDF. Print a few pages, add colored pencils and you have a last-minute gift.",
+              alt="Four cozy coloring pages: a plant by the window, a sleeping cat and puppy, a basket of yarn with socks and a cozy bedroom",
+              ai=True, ai_person=False),
+    113: dict(listing=ACT, layout="fullpage", line="Christmas Maze for Kids 3–5", src=SV2 + "act_p19.png", replaces=445685322, slot="2026-12-18T12:00:00", board_id=B_COLOR,
+              head=["Christmas Mazes", "for Kids 3–5"], sub="plus coloring, counting and tracing", badge="50 pages · " + DL,
+              title="Christmas Mazes for Kids 3-5 – Printable Preschool Activity Book PDF",
+              desc="Christmas mazes for kids ages 3-5: guide Santa's sleigh to the house, help the reindeer and the little elf. Plus coloring, counting, tracing and dot to dot in one printable Christmas activity book, 50 pages, US Letter and A4. Instant PDF download, a last-minute stocking stuffer for preschoolers.",
+              alt="Printable Christmas maze page for preschoolers: guide Santa's sleigh to the house",
+              ai=True, ai_person=False),
+    114: dict(listing=ACT, layout="grid", srcs=[SV2 + "act_p03.png", SV2 + "act_p09.png", SV2 + "act_p15.png", SV2 + "act_p39.png"],
+              replaces=445684368, slot="2026-12-12T12:00:00", board_id=B_GIFT,
+              head=["Christmas Worksheets", "for Preschool"], sub="coloring, tracing, counting & more", head_size=76, badge="50 pages · " + DL,
+              title="Christmas Worksheets for Preschool – Coloring, Tracing and Counting Pages PDF",
+              desc="Christmas worksheets for preschool and kids ages 3-5: color the snowman, trace candy canes, count the gingerbread men and trace numbers 1 to 5. 50 printable activity pages in one PDF, US Letter and A4, with a Christmas Champion certificate at the end. Instant download, print only the pages you need.",
+              alt="Four Christmas preschool worksheets: coloring a snowman, tracing candy canes, counting gingerbread men and tracing numbers",
+              ai=True, ai_person=False),
+    115: dict(listing=SAN, layout="full_bleed", src="digital/santa_kit/ads/flatlay_ad_x4.jpg", fx=0.5,
+              replaces=445684400, slot="2026-12-13T09:00:00", board_id=B_GIFT,
+              head=["Letter from Santa", "Printable Kit"], sub="type your child's name into the PDF", panel_y=110, head_size=90,
+              badge="10 pages · " + DL, badge_y=1360,
+              title="Letter from Santa Printable Kit – Type Your Child's Name, Christmas Eve PDF",
+              desc="A letter from Santa printable kit with your child's name: type it right into the PDF and print at home tonight. 10 vintage pages: Santa's letter, Nice List certificate, North Pole envelope, Christmas Eve box labels, Santa's magic key and reindeer food labels. 17 fill-in fields, US Letter and A4, instant download.",
+              alt="Child writing at a table with a printed letter from Santa, a Nice List certificate and a North Pole envelope",
+              ai=True, ai_person=True),
+    116: dict(listing=TAG, layout="full_bleed", src="digital/gift_tags/listing/mock_gift_white.jpg", fx=0.5,
+              replaces=445685361, slot="2026-12-19T20:30:00", board_id=B_GIFT,
+              head=["Printable Christmas", "Gift Tags"], sub="100 vintage tags, print tonight", panel_y="bottom", panel_alpha=255, head_size=84,
+              badge=DL + " · US Letter & A4", badge_y=110,
+              title="Printable Christmas Gift Tags – 100 Vintage Tags, Last Minute Instant Download",
+              desc="Printable Christmas gift tags for last-minute wrapping: download 100 vintage tags right after purchase and print them at home on cardstock. Tags from Santa, family tags (For Mom, Dad, Grandma...), classic greetings and kids coloring tags. US Letter and A4 PDF, print as many as you need.",
+              alt="Kraft paper gift wrapped with red and white twine and a printed vintage Christmas gift tag",
+              ai=True, ai_person=False),
+    117: dict(listing=ZPD, layout="page", src=ZOD + "zod_m05.jpg", replaces=445684495, slot="2026-12-15T09:00:00", board_id=B_GIFT,
+              head=["Funny 2027 Calendar", "Printable"], head_size=80, sub="a party animal for every month", badge="Wall + Desk · " + DL,
+              title="Funny 2027 Calendar Printable – Animal Zodiac Wall Calendar PDF",
+              desc="A funny 2027 calendar printable with a hilarious party animal for every zodiac sign and a cheerful wish for every month. Print at home in US Letter or A4, with Sunday or Monday start, plus a 5x7 desk calendar. Instant PDF download, a fun white elephant or Secret Santa gift.",
+              alt="Printable 2027 calendar page with a laughing cartoon bull and a monthly grid",
+              ai=True, ai_person=False),
+    118: dict(listing=ZPD, layout="page", src=ZOD + "zod_m07.jpg", replaces=445685393, slot="2026-12-27T12:00:00", board_id=B_GIFT,
+              head=["Printable 2027", "Wall Calendar"], sub="start the new year with a smile", badge="Sunday or Monday start",
+              title="Printable 2027 Wall Calendar – Funny Animals, Start the New Year with a Smile",
+              desc="Still need a calendar for 2027? This printable wall calendar has a funny party animal and a positive wish for every month, a clear monthly grid with room to write and a year-at-a-glance page. Sunday or Monday start, US Letter and A4, plus a 5x7 desk version. Instant PDF download, print at home today.",
+              alt="Printable 2027 calendar page with a funny cartoon crab and a monthly grid",
+              ai=True, ai_person=False),
+    119: dict(listing=ZPD, layout="grid", srcs=[ZOD + "zod_m05.jpg", ZOD + "zod_m07.jpg", ZOD + "zod_m12.jpg", ZOD + "zod_cover.jpg"],
+              replaces=445685415, slot="2026-12-29T12:00:00", board_id=B_GIFT,
+              head=["Zodiac Calendar", "2027 Printable"], sub="a funny animal for every sign", badge="Wall + Desk · " + DL,
+              title="Zodiac Calendar 2027 Printable – Funny Animal for Every Sign, Astrology Gift",
+              desc="A zodiac calendar 2027 printable where every sign gets its own funny party animal and a positive wish for the month. A fun astrology gift for friends and coworkers. Wall calendar in US Letter and A4 with Sunday or Monday start, plus a 5x7 desk calendar. Instant PDF download.",
+              alt="Four pages of a printable 2027 zodiac calendar with funny cartoon animals",
+              ai=True, ai_person=False),
+})
+
 
 def build(num):
     p = PINS[num]
@@ -341,17 +510,23 @@ if __name__ == "__main__":
         p = PINS[n]
         batch.append(dict(num=n, listing=p["listing"], board=BOARD_BP if p["listing"] == BP else p.get("board"), file=f"pins/{n}_{p['listing']}.jpg", title=p["title"],
                           description=p["desc"], alt=p["alt"], ai=p["ai"], ai_person=p["ai_person"],
-                          link=f"https://tetavitaartpress.etsy.com/listing/{p['listing']}"))
+                          link=f"https://tetavitaartpress.etsy.com/listing/{p['listing']}",
+                          board_id=p.get("board_id"), replaces=p.get("replaces"), slot=p.get("slot")))
         assert len(p["title"]) <= 100, (n, len(p["title"]))
         assert len(p["desc"]) <= 500, (n, len(p["desc"]))
-    (HERE / "v2_batch.json").write_text(json.dumps(batch, indent=1, ensure_ascii=False), encoding="utf-8")
+    tag = "" if min(nums) < 108 else f"_{min(nums)}-{max(nums)}"
+    (HERE / f"v2_batch{tag}.json").write_text(json.dumps(batch, indent=1, ensure_ascii=False), encoding="utf-8")
     # preview: full size row + thumbnail row (236 px wide, as in the Pinterest feed)
     ims = [Image.open(f) for f in files]
     tw = 236
     big = 400
-    sheet = Image.new("RGB", (len(ims) * (big + 20) + 20, 600 + 20 + round(tw * 1.5) + 40), (230, 226, 220))
+    per = 6
+    rows = (len(ims) + per - 1) // per
+    rh = 600 + 20 + round(tw * 1.5) + 40
+    sheet = Image.new("RGB", (min(len(ims), per) * (big + 20) + 20, rows * rh), (230, 226, 220))
     for i, im in enumerate(ims):
-        sheet.paste(im.resize((big, 600), Image.LANCZOS), (20 + i * (big + 20), 20))
-        sheet.paste(im.resize((tw, round(tw * 1.5)), Image.LANCZOS), (20 + i * (big + 20), 640))
-    sheet.save(HERE / "preview_budget_v2.jpg", quality=88)
+        x, y0 = 20 + (i % per) * (big + 20), (i // per) * rh
+        sheet.paste(im.resize((big, 600), Image.LANCZOS), (x, y0 + 20))
+        sheet.paste(im.resize((tw, round(tw * 1.5)), Image.LANCZOS), (x, y0 + 640))
+    sheet.save(HERE / ("preview_budget_v2.jpg" if not tag else f"preview_v2{tag}.jpg"), quality=88)
     print("ok", [f.name for f in files])
