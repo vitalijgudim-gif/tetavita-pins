@@ -327,7 +327,77 @@ def fullpage(p):
     return im
 
 
-LAYOUTS = dict(full_bleed=full_bleed, checklist=checklist, tips=tips, page=page, grid=grid, fullpage=fullpage)
+def split(p):
+    """'Before -> after' (useful how-to pin): customer photo, then the product made from it."""
+    im = Image.new("RGB", (W, H), CREAM)
+    y = _title(im, p) + 30
+    sz = p.get("size", 560)
+    a = cover(Image.open(SHOP / p["before"]).convert("RGB"), sz, sz, *p.get("before_f", (0.5, 0.5)))
+    b = cover(Image.open(SHOP / p["after"]).convert("RGB"), sz, sz, *p.get("after_f", (0.5, 0.5)))
+    ax, bx, by = 60, W - 60 - sz, y + p.get("step", 360)
+    shadow_paste(im, a, (ax, y), radius=24, blur=18, alpha=80)
+    shadow_paste(im, b, (bx, by), radius=24, blur=18, alpha=80)
+    d = ImageDraw.Draw(im)
+    fl = font(F_BOLD, 40)
+    pill(d, ax + 24, y + sz - 90, p["labels"][0], fl, INK, WHITE)
+    pill(d, bx + 24, by + sz - 90, p["labels"][1], fl, GREEN, WHITE)
+    # arrow from photo to product
+    x0, y0 = ax + sz + 30, y + sz // 2
+    x1, y1 = bx - 30 + 60, by - 40
+    d.line((x0, y0, x0 + 120, y0, x0 + 120, y1), fill=TERRA, width=12, joint="curve")
+    d.polygon([(x0 + 92, y1 - 6), (x0 + 148, y1 - 6), (x0 + 120, y1 + 36)], fill=TERRA)
+    brand_mark(im)
+    _bottom_badge(im, p)
+    return im
+
+
+def strip(p):
+    """Several tall pages side by side (slim wall calendar)."""
+    im = Image.new("RGB", (W, H), CREAM)
+    y = _title(im, p) + 30
+    srcs = p["srcs"]
+    gap = 30
+    max_h = H - y - 150
+    pages = [_paper(s, 2000, max_h=max_h) for s in srcs]
+    tot = sum(pg.width for pg in pages) + gap * (len(pages) - 1)
+    if tot > W - 80:
+        k = (W - 80 - gap * (len(pages) - 1)) / sum(pg.width for pg in pages)
+        pages = [pg.resize((round(pg.width * k), round(pg.height * k)), Image.LANCZOS) for pg in pages]
+        tot = sum(pg.width for pg in pages) + gap * (len(pages) - 1)
+    x = (W - tot) // 2
+    for pg in pages:
+        shadow_paste(im, pg, (x, y + (max_h - pg.height) // 2), radius=6, blur=16, alpha=70, offset=(0, 10))
+        x += pg.width + gap
+    brand_mark(im)
+    _bottom_badge(im, p)
+    return im
+
+
+def steps_photo(p):
+    """Useful how-to: big title, numbered steps, real product photo at the bottom."""
+    im = Image.new("RGB", (W, H), CREAM)
+    y = _title(im, p) + 30
+    d = ImageDraw.Draw(im)
+    fn, ft, fd = font(F_HEAD, 54), font(F_BOLD, 44), font(F_BODY, 36)
+    for i, (t, desc) in enumerate(p["steps"], 1):
+        d.ellipse((60, y, 140, y + 80), fill=GREEN)
+        d.text((100 - text_w(d, str(i), fn) / 2, y + 6), str(i), font=fn, fill=WHITE)
+        d.text((170, y), t, font=ft, fill=INK)
+        d.text((170, y + 54), desc, font=fd, fill=(95, 80, 70))
+        y += 130
+    ph_top = y + 20
+    ph = cover(Image.open(SHOP / p["photo"]).convert("RGB"), W, H - ph_top, p.get("fx", 0.5), p.get("fy", 0.5))
+    im.paste(ph, (0, ph_top))
+    brand_mark(im)
+    d = ImageDraw.Draw(im)
+    f = font(F_BOLD, 36)
+    tw = text_w(d, p["badge"], f) + 52
+    pill(d, (W - tw) // 2, H - 112, p["badge"], f, GREEN, WHITE)
+    return im
+
+
+LAYOUTS = dict(full_bleed=full_bleed, checklist=checklist, tips=tips, page=page, grid=grid, fullpage=fullpage,
+               split=split, strip=strip, steps_photo=steps_photo)
 
 BP = 4629140857
 BOARD_BP = "Budget Planner & Money Tips"
@@ -491,6 +561,111 @@ PINS.update({
               desc="A zodiac calendar 2027 printable where every sign gets its own funny party animal and a positive wish for the month. A fun astrology gift for friends and coworkers. Wall calendar in US Letter and A4 with Sunday or Monday start, plus a 5x7 desk calendar. Instant PDF download.",
               alt="Four pages of a printable 2027 zodiac calendar with funny cartoon animals",
               ai=True, ai_person=False),
+})
+
+# ---- 4.12: new pins 120-131 for products with no pins after 9.12 (16:30 slots 11-23.12) ----
+GAM, PHC, CAL, ZUS, MET = 4628251389, 4620382703, 4620971144, 4611879729, 4620957314
+FS = "FREE SHIPPING US & CA"
+B_PHOTO = "Personalized Photo Gifts"
+B_WALL = "Wall Art & Metal Prints"
+B_GIFTN = "Christmas Gift Ideas"
+PHC_D = "раскраска по фото/demo10/"
+CALP = "calendar_eu_promo/pages/"
+GOUT = "digital/christmas_games/out/"
+
+PINS.update({
+    120: dict(listing=GAM, layout="full_bleed", src="digital/christmas_games/ads/flatlay1_ad_2000.jpg", fx=0.5, fy=0.55,
+              slot="2026-12-11T16:30:00", board_id=B_GIFTN, panel_y=110, head_size=94,
+              head=["Christmas Party", "Games Printable"], sub="50 games for adults and kids",
+              badge=DL + " · English & German", badge_y=1360,
+              title="Christmas Party Games Printable – 50 Games for Adults and Kids, Bingo and Trivia",
+              desc="Christmas party games printable bundle with 50 games for family get-togethers, office parties and game nights: trivia, picture bingo, emoji quizzes, Would You Rather, gift exchange games and more. 79 pages in English (US Letter and A4) and German (A4). Instant PDF download, print at home tonight.",
+              alt="Printed Christmas bingo cards and party game pages on a dark wooden table with Christmas decorations",
+              ai=True, ai_person=False),
+    121: dict(listing=PHC, layout="split", before=PHC_D + "photos/02.jpg", after=PHC_D + "pages/02.png",
+              slot="2026-12-12T16:30:00", board_id=B_PHOTO, labels=["your photo", "coloring page"],
+              head=["Photo to", "Coloring Page"], sub="a custom coloring book of your family", head_size=104, badge=FS,
+              title="Photo to Coloring Page – Custom Coloring Book from Your Family Photos",
+              desc="Turn a photo into a coloring page: send us 10 favorite photos of your family, kids or pets and we draw each one as clean line art to color. Every spread shows your original color photo next to its coloring page, with your own title on the cover. A one-of-a-kind keepsake and gift for grandparents. Free shipping to the US and Canada.",
+              alt="Family photo with a golden retriever next to the same photo drawn as a black and white coloring page",
+              ai=True, ai_person=True),
+    122: dict(listing=GAM, layout="fullpage", src=GOUT + "09_bingo_1.jpg", line="Christmas Bingo Printable",
+              slot="2026-12-13T16:30:00", board_id=B_GIFTN,
+              title="Christmas Bingo Printable – Picture Bingo Cards for Kids and Family Parties",
+              desc="Christmas bingo printable with picture cards, so even little kids who can't read yet can play. 20 different bingo cards plus calling cards for the host, part of our bundle of 50 printable Christmas party games with trivia, emoji quizzes and gift exchange games. Instant PDF download in US Letter and A4.",
+              alt="Printable Christmas picture bingo cards with small holiday icons and a free space in the middle",
+              ai=True, ai_person=False),
+    123: dict(listing=CAL, layout="full_bleed", src="photo_calendar/ads/p3_3000x2250.jpg", fx=0.5, fy=0.5,
+              slot="2026-12-14T16:30:00", board_id=B_PHOTO, panel_y=110, head_size=94,
+              head=["Family Photo", "Calendar 2027"], sub="your photos and your special dates",
+              badge=FS, badge_y=1360,
+              title="Family Photo Calendar 2027 – Personalized Wall Calendar with Your Photos and Dates",
+              desc="A family photo calendar 2027 made with your own photos: one for the cover and one for every month, your family name on the cover and birthdays and anniversaries marked right in the grid. 8.5 x 11 in wall calendar with wire binding and a hanger, free digital proof before printing. A gift grandparents look at every day. Free shipping to the US and Canada.",
+              alt="Personalized 2027 family photo calendar with a family and their dog on the December page, on a table with gifts",
+              ai=True, ai_person=True),
+    124: dict(listing=ZUS, layout="strip", srcs=[CALP + "page_05.jpg", CALP + "page_07.jpg", CALP + "page_08.jpg"],
+              slot="2026-12-16T16:30:00", board_id=B_GIFTN,
+              head=["Funny 2027", "Wall Calendar"], sub="a party animal for every month", head_size=100, badge=FS,
+              title="Funny 2027 Wall Calendar – Party Animal Zodiac Calendar, Slim Hanging Calendar",
+              desc="A funny 2027 wall calendar with a different zodiac party animal every month: a party-hat bull, a tongue-out crab, a roaring lion and a funny wish for each month. Slim 5.5 x 16.5 in format with wire binding and a hanger, US and Canadian holidays marked. A fun gift for coworkers, friends and astrology fans. Free shipping to the US and Canada.",
+              alt="Three pages of a slim 2027 wall calendar with a funny bull, crab and lion",
+              ai=True, ai_person=False),
+    125: dict(listing=PHC, layout="full_bleed", src="раскраска по фото/ads/c3_etsy_3000x2250.jpg", fx=0.5, fy=0.4,
+              slot="2026-12-18T16:30:00", board_id=B_PHOTO, panel_y="bottom", panel_alpha=245, head_size=80,
+              head=["Custom Coloring Book", "from Your Photos"], sub="10 of your photos, your title on the cover",
+              badge=FS, badge_y=110,
+              title="Custom Coloring Book from Your Photos – Personalized Family Keepsake Gift",
+              desc="A custom coloring book made from your photos: 10 family, kids, pet or travel photos drawn as coloring pages, each next to the original color photo, with your own title like The Johnson Family. Thick uncoated paper for pencils and markers. A one-of-a-kind gift for grandparents, parents and couples. Free shipping to the US and Canada.",
+              alt="Hands holding a custom coloring page of a family drawn from their photo, titled The Johnson Family",
+              ai=True, ai_person=True),
+    126: dict(listing=MET, layout="split", before="05_Etsy_Photos/metal_print/src/family.jpg", after="05_Etsy_Photos/metal_print/src/woman_holding.jpg",
+              slot="2026-12-17T16:30:00", board_id=B_WALL, labels=["your photo", "on brushed metal"],
+              head=["Custom Metal", "Photo Print"], sub="your favorite photo on aluminum", head_size=104, badge=FS,
+              title="Custom Metal Photo Print – Your Family Photo on Brushed Aluminum, Anniversary Gift",
+              desc="A custom metal photo print made from the photo you send: printed directly on brushed silver aluminum, 3 mm thick, with a gallery look that changes with the light. Many sizes, from 8 x 8 in up to large wall art. A modern gift for an anniversary, birthday, Mother's Day or a new home. Free shipping to the US and Canada.",
+              alt="Family photo by a Christmas tree next to a woman holding the same photo printed on brushed metal",
+              ai=True, ai_person=True),
+    127: dict(listing=GAM, layout="grid", srcs=[GOUT + "02_trivia_1.jpg", GOUT + "20_wyr_1.jpg", GOUT + "26_find_the_guest.jpg", GOUT + "04_emoji_songs.jpg"],
+              slot="2026-12-19T16:30:00", board_id=B_GIFTN,
+              head=["Christmas Games", "for Adults"], sub="trivia, ice-breakers and more", badge="50 games · " + DL,
+              title="Christmas Games for Adults – Printable Trivia, Would You Rather and Ice-Breakers",
+              desc="Christmas games for adults and teens for office parties and family nights: Christmas trivia, Would You Rather, Find the Guest Who and emoji song quizzes. 50 printable party games with answer keys and winner certificates, English and German PDF. Instant download, print as many copies as you need for your party.",
+              alt="Four printable Christmas party game pages: trivia quiz, Would You Rather, Find the Guest Who and an emoji song quiz",
+              ai=True, ai_person=False),
+    128: dict(listing=CAL, layout="steps_photo", photo="photo_calendar/ads/p2_3000x2250.jpg", fx=0.42, fy=0.5,
+              slot="2026-12-20T16:30:00", board_id=B_PHOTO,
+              head=["How to Make a", "Photo Calendar"], sub="3 easy steps, we do the design", head_size=96,
+              steps=[("Send 13 photos", "1 for the cover + 1 for every month"),
+                     ("Get a free proof", "check names and dates first"),
+                     ("We print and ship", "8.5 x 11 in, wire binding")],
+              badge=FS,
+              title="How to Make a Photo Calendar – Personalized Family Calendar 2027 in 3 Steps",
+              desc="How to make a photo calendar without design work: send us 13 photos, one for the cover and one for every month, plus your family name and special dates. We design it and send you a free digital proof, then print your 2027 wall calendar, 8.5 x 11 in with wire binding. Free shipping to the US and Canada.",
+              alt="Three steps to order a personalized photo calendar above a 2027 family photo calendar on a desk",
+              ai=True, ai_person=True),
+    129: dict(listing=ZUS, layout="full_bleed", src="calendar_eu_promo/ads/k4_etsy_3000x2250.jpg", fx=0.5, fy=0.55,
+              slot="2026-12-21T16:30:00", board_id=B_GIFTN, panel_y=110, head_size=94,
+              head=["Zodiac Calendar", "2027"], sub="12 funny party animals",
+              badge=FS, badge_y=1360,
+              title="Zodiac Calendar 2027 – Funny Animal Wall Calendar, Gift for Astrology Lovers",
+              desc="A zodiac calendar 2027 where every sign is a funny party animal: a Capricorn goat, a Leo lion, a Sagittarius horse and more, with a cheerful wish for every month. Slim 5.5 x 16.5 in wall calendar with wire binding and a hanger, week starts on Sunday. A fun gift for astrology lovers. Free shipping to the US and Canada.",
+              alt="Slim funny animal zodiac wall calendar 2027 lying on a white table with gifts and candy canes",
+              ai=True, ai_person=False),
+    130: dict(listing=MET, layout="full_bleed", src="05_Etsy_Photos/metal_print/src/man_hanging.jpg", fx=0.55, fy=0.5,
+              slot="2026-12-23T16:30:00", board_id=B_WALL, panel_y="bottom", panel_alpha=245, head_size=90,
+              head=["Metal Wall Art", "from Your Photo"], sub="printed on brushed aluminum",
+              badge=FS, badge_y=110,
+              title="Metal Wall Art from Your Photo – Custom Brushed Aluminum Print, Personalized Gift",
+              desc="Metal wall art made from your own photo: your family portrait printed directly on brushed silver aluminum, 3 mm thick, light and weather resistant. Choose from vertical, horizontal and square sizes. A modern alternative to a framed photo and a gift for an anniversary, birthday or new home. Free shipping to the US and Canada.",
+              alt="Man hanging a large family photo printed on brushed metal on a living room wall",
+              ai=True, ai_person=True),
+    131: dict(listing=PHC, layout="page", src=PHC_D + "pages/01.png",
+              slot="2026-12-22T16:30:00", board_id=B_PHOTO,
+              head=["Family Coloring", "Pages from Photos"], sub="your own family to color", badge=FS,
+              title="Family Coloring Pages from Photos – Custom Coloring Book Gift for Grandparents",
+              desc="Family coloring pages drawn from your own photos: parents and kids by the Christmas tree, ready to color together. Send 10 photos and get a custom coloring book with your title on the cover and each original photo next to its page. A keepsake gift for grandparents. Free shipping to the US and Canada.",
+              alt="Black and white coloring page of a family with two kids by a Christmas tree, drawn from their photo",
+              ai=True, ai_person=True),
 })
 
 
