@@ -97,8 +97,10 @@ def caption(fr, lines, a=1.0, y=70, sub=None, ship=False):
         d.text((W / 2, y + 24 + len(lines) * 92 + 8), sub, font=fs, fill=TERRA + (int(255 * a),), anchor="mt")
     if ship:
         yb = y + bh - 100
-        d.rounded_rectangle([W / 2 - 230, yb, W / 2 + 230, yb + 66], radius=33, fill=GREEN + (int(255 * a),))
-        d.text((W / 2, yb + 33), "FREE SHIPPING US & CA", font=SEG(40), fill=CREAM + (int(255 * a),), anchor="mm")
+        st = ship if isinstance(ship, str) else "FREE SHIPPING US & CA"
+        hw = d.textlength(st, font=SEG(40)) / 2 + 40
+        d.rounded_rectangle([W / 2 - hw, yb, W / 2 + hw, yb + 66], radius=33, fill=GREEN + (int(255 * a),))
+        d.text((W / 2, yb + 33), st, font=SEG(40), fill=CREAM + (int(255 * a),), anchor="mm")
     return Image.alpha_composite(fr.convert("RGBA"), lay).convert("RGB")
 
 

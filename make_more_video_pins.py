@@ -1,0 +1,144 @@
+"""Video pins from ad photos, replacing scheduled image pins in the same slots (owner 6.12: "instead of a photo - a video").
+Same look as make_zodiac_video_pin.py (pan/zoom over our ad photos, cream caption cards, end card). Free: Pillow + ffmpeg.
+    180  Gift Tags for Family (Etsy 4627065765, PDF)       -> 7.12 09:00, replaces pin 84
+    181  Mr & Mrs ornament (Etsy 4612755942)                -> 7.12 10:30, replaces pin 169 (no-cap photos only!)
+    python make_more_video_pins.py 180 181          -> pins/<n>_<listing>.mp4 + _cover.jpg
+    python make_more_video_pins.py frames 180 181   -> pins/_vframes_<n>.jpg
+"""
+import subprocess
+import sys
+from pathlib import Path
+
+from PIL import Image, ImageDraw
+
+import imageio_ffmpeg
+import make_zodiac_video_pin as Z
+
+HERE = Path(__file__).parent
+SHOP = HERE.parent
+OUT = HERE / "pins"
+W, H, FPS = Z.W, Z.H, Z.FPS
+ease, lerp, clamp, caption = Z.ease, Z.lerp, Z.clamp, Z.caption
+GT = SHOP / "digital/gift_tags/listing"
+MM = HERE / "mr_mrs_ads"
+_cache = {}
+
+
+def img(path):
+    if path not in _cache:
+        _cache[path] = Image.open(path).convert("RGB")
+    return _cache[path]
+
+
+def pan(path, t, c0, c1, z0, z1):
+    im = img(path)
+    e = ease(t)
+    z = lerp(z0, z1, e)
+    ch = im.height / z
+    cw = ch * W / H
+    if cw > im.width:                       # wide zoom-out on a 4:3 photo: limit by width
+        cw = im.width
+        ch = cw * H / W
+    cx = lerp(c0[0], c1[0], e) * im.width
+    cy = lerp(c0[1], c1[1], e) * im.height
+    x0 = clamp(cx - cw / 2, 0, im.width - cw)
+    y0 = clamp(cy - ch / 2, 0, im.height - ch)
+    return im.resize((W, H), Image.LANCZOS, box=(x0, y0, x0 + cw, y0 + ch))
+
+
+def end_card(bg, l1, l2, pill, sub="Shop on Etsy · TetaVitaArtPress"):
+    def f(t):
+        fr = Image.blend(bg(), Image.new("RGB", (W, H), Z.CREAM), 0.15)
+        a = ease(t * 3)
+        lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        d = ImageDraw.Draw(lay)
+        d.rounded_rectangle([90, 960, W - 90, 1400], radius=32, fill=Z.CREAM + (int(255 * a),))
+        d.text((W / 2, 1000), l1, font=Z.GEO(80), fill=Z.INK + (int(255 * a),), anchor="mt")
+        d.text((W / 2, 1095), l2, font=Z.GEO(80), fill=Z.TERRA + (int(255 * a),), anchor="mt")
+        hw = d.textlength(pill, font=Z.SEG(36)) / 2 + 40
+        d.rounded_rectangle([W / 2 - hw, 1215, W / 2 + hw, 1285], radius=35, fill=Z.GREEN + (int(255 * a),))
+        d.text((W / 2, 1250), pill, font=Z.SEG(36), fill=Z.CREAM + (int(255 * a),), anchor="mm")
+        d.text((W / 2, 1330), sub, font=Z.SEG(36), fill=Z.INK + (int(255 * a),), anchor="mt")
+        return Image.alpha_composite(fr.convert("RGBA"), lay).convert("RGB")
+    return f
+
+
+JOBS = {
+    180: dict(listing=4627065765, scenes=[
+        # hook: the "For Mom" tag on a kraft gift, pull back
+        (2.6, lambda t: caption(pan(GT / "03_gift_for_mom.jpg", t, (0.45, 0.46), (0.5, 0.48), 2.3, 1.25),
+                                ["Gift Tags", "for Family"], 1.0, y=1110, ship="INSTANT DOWNLOAD")),
+        # a tag for everyone: glide along the rows of named tags
+        (3.4, lambda t: pan(GT / "05_for_everyone.jpg", t, (0.18, 0.46), (0.82, 0.5), 1.55, 1.55)),
+        # From Santa on the dark wrapped gift
+        (2.6, lambda t: caption(pan(GT / "02_gift_from_santa.jpg", t, (0.5, 0.42), (0.5, 0.5), 2.0, 1.3),
+                                ["Print, Cut and Tie"], ease(t * 4), y=1220)),
+        # all 100 tags
+        (2.6, lambda t: caption(pan(GT / "04_all_100.jpg", t, (0.3, 0.5), (0.7, 0.5), 1.25, 1.25),
+                                ["100 Printable", "Gift Tags"], ease(t * 4), y=1110, sub="PDF · US Letter and A4")),
+        (2.4, end_card(lambda: pan(GT / "01_main.jpg", 0, (0.5, 0.3), (0.5, 0.3), 1.6, 1.6),
+                       "100 Christmas", "Gift Tags", "PRINTABLE PDF · INSTANT DOWNLOAD")),
+    ]),
+    181: dict(listing=4612755942, scenes=[
+        # hook: close on the names on the heart, by the tree, pull back
+        (2.6, lambda t: caption(pan(MM / "m1_nocap.jpg", t, (0.5, 0.5), (0.5, 0.45), 1.7, 1.0),
+                                ["Our First Christmas"], 1.0, y=1180, ship=True)),
+        # hands hanging it on the tree
+        (2.8, lambda t: caption(pan(MM / "m2_nocap.jpg", t, (0.42, 0.45), (0.42, 0.5), 1.25, 1.6),
+                                ["Mr and Mrs", "Keepsake Ornament"], ease(t * 4), y=1150)),
+        # gift box with a red bow (image of pin 169, no badge)
+        (2.8, lambda t: caption(pan(HERE / "pins/169_4612755942.jpg", t, (0.56, 0.47), (0.56, 0.52), 1.3, 1.12),
+                                ["Wedding Gift", "for the Couple"], ease(t * 4), y=1150, sub="your names + the year")),
+        # by the wedding album
+        (2.6, lambda t: caption(pan(MM / "m5_nocap.jpg", t, (0.49, 0.38), (0.49, 0.42), 1.4, 1.0),
+                                ["A Keepsake", "for Years"], ease(t * 4), y=1150)),
+        (2.4, end_card(lambda: pan(MM / "m1_nocap.jpg", 0, (0.5, 0.42), (0.5, 0.42), 1.0, 1.0),
+                       "Mr and Mrs", "Ornament", "FREE SHIPPING US & CA")),
+    ]),
+}
+FADE = 0.35
+
+
+def frame_at(scenes, T):
+    t0 = 0.0
+    for i, (dur, fn) in enumerate(scenes):
+        if T < t0 + dur or i == len(scenes) - 1:
+            fr = fn(clamp((T - t0) / dur))
+            if i < len(scenes) - 1 and T > t0 + dur - FADE:
+                fr = Image.blend(fr, scenes[i + 1][1](0.0), (T - (t0 + dur - FADE)) / FADE)
+            return fr
+        t0 += dur
+
+
+def build(num, frames=False):
+    job = JOBS[num]
+    sc = job["scenes"]
+    total = sum(d for d, _ in sc)
+    if frames:
+        ts = [0.05, 1.5, 3.0, 4.5, 6.0, 7.5, 9.0, 11.0, total - 0.05]
+        sheet = Image.new("RGB", (len(ts) * 250, 375), Z.CREAM)
+        for i, T in enumerate(ts):
+            sheet.paste(frame_at(sc, T).resize((250, 375)), (i * 250, 0))
+        sheet.save(OUT / f"_vframes_{num}.jpg", quality=88)
+        return
+    out = OUT / f"{num}_{job['listing']}.mp4"
+    cmd = [imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
+           "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "19",
+           "-preset", "medium", "-movflags", "+faststart", str(out)]
+    p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    n = int(total * FPS)
+    for k in range(n):
+        fr = frame_at(sc, k / FPS)
+        if k == 0:
+            fr.save(OUT / f"{num}_{job['listing']}_cover.jpg", quality=92)
+        p.stdin.write(fr.tobytes())
+    p.stdin.close()
+    p.wait()
+    print(out, f"{total:.1f}s", n, "frames")
+
+
+if __name__ == "__main__":
+    fr = "frames" in sys.argv
+    nums = [int(a) for a in sys.argv[1:] if a.isdigit()] or list(JOBS)
+    for n in nums:
+        build(n, fr)
