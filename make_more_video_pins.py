@@ -9,7 +9,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 import imageio_ffmpeg
 import make_zodiac_video_pin as Z
@@ -33,6 +33,8 @@ SK = SHOP / "digital/santa_kit"
 OR = SHOP / "digital/silvester_orakel"
 ZD = SHOP / "digital/zodiac_calendar/etsy"
 AB = SHOP / "раб.тетрать 1/digital/etsy"
+E = HERE / "src_etsy_1206"                     # current Etsy listing photos (API, 6.12)
+CUSTOM = "Custom orders in any language"
 
 
 def reveal(name, t, lines, sub=None, ship=False):
@@ -124,6 +126,18 @@ def pan(path, t, c0, c1, z0, z1):
     x0 = clamp(cx - cw / 2, 0, im.width - cw)
     y0 = clamp(cy - ch / 2, 0, im.height - ch)
     return im.resize((W, H), Image.LANCZOS, box=(x0, y0, x0 + cw, y0 + ch))
+
+
+def fit(path, t, z0=1.0, z1=1.05, dy=0):
+    """whole photo, full width, slow zoom, on a blurred copy of itself (nothing cut at the sides)"""
+    im = img(path)
+    bg = pan(path, 0, (0.5, 0.5), (0.5, 0.5), 1.0, 1.0).filter(ImageFilter.GaussianBlur(30))
+    bg = Image.blend(bg, Image.new("RGB", (W, H), Z.CREAM), 0.35)
+    z = lerp(z0, z1, ease(t))
+    w = int(W * z * 0.94)
+    h = int(im.height * w / im.width)
+    bg.paste(im.resize((w, h), Image.LANCZOS), ((W - w) // 2, (H - h) // 2 + dy))
+    return bg
 
 
 def end_card(bg, l1, l2, pill, sub="Shop on Etsy · TetaVitaArtPress"):
@@ -426,6 +440,138 @@ JOBS = {
                                 ["10-Page Kit"], ease(t * 4), y=1200, sub="letter, Nice List, envelope, tags")),
         (2.4, end_card(lambda: pan(SK / "ads/g3_ad_x4.jpg", 0, (0.6, 0.45), (0.6, 0.45), 1.05, 1.05),
                        "Santa Letters", "for Grandkids", "PRINTABLE PDF · INSTANT DOWNLOAD")),
+    ]),
+    # ---- 199-206 (6.12, owner: "videos for the 6 products without any video pin"); photos = current Etsy listing
+    # images via API (src_etsy_1206/<id>_<rank>.jpg). End card: custom orders line (owner rule 6.12).
+    # 199-201 photo coloring book: replace the image pins 12/18/22.12 16:30 (3 different cuts, no repeats)
+    199: dict(listing=4620382703, scenes=[
+        # hook: family coloring their own pages at the table
+        (2.8, lambda t: caption(pan(E / "4620382703_12.jpg", t, (0.32, 0.5), (0.5, 0.5), 1.0, 1.0),
+                                ["Coloring Book", "from Your Photos"], 1.0, y=1150, ship=True)),
+        # your photo -> your coloring page
+        (3.0, lambda t: caption(pan(E / "4620382703_09.jpg", t, (0.2, 0.55), (0.8, 0.55), 1.35, 1.35),
+                                ["Your Photo Becomes", "a Coloring Page"], ease(t * 4), y=60)),
+        # the open book with pencils
+        (2.8, lambda t: caption(pan(E / "4620382703_06.jpg", t, (0.45, 0.45), (0.55, 0.5), 1.5, 1.2),
+                                ["Color Your", "Own Memories"], ease(t * 4), y=1150)),
+        # grandma and granddaughter
+        (2.6, lambda t: caption(pan(E / "4620382703_03.jpg", t, (0.4, 0.45), (0.5, 0.5), 1.4, 1.2),
+                                ["Print at Home", "or We Print It"], ease(t * 4), y=1150, sub="pages drawn in 1-2 days")),
+        (2.4, end_card(lambda: pan(E / "4620382703_04.jpg", 0, (0.55, 0.5), (0.55, 0.5), 1.0, 1.0),
+                       "Custom Photo", "Coloring Book", "FREE SHIPPING US & CA", sub=CUSTOM)),
+    ]),
+    200: dict(listing=4620382703, scenes=[
+        # hook: couple holding their page by the tree
+        (2.8, lambda t: caption(pan(E / "4620382703_05.jpg", t, (0.35, 0.4), (0.45, 0.5), 1.6, 1.15),
+                                ["Your Family", "as a Coloring Page"], 1.0, y=1150)),
+        # inside: photo + coloring page on every spread
+        (3.0, lambda t: caption(pan(E / "4620382703_08.jpg", t, (0.32, 0.45), (0.68, 0.45), 1.7, 1.7),
+                                ["Every Memory", "Gets Its Own Page"], ease(t * 4), y=60)),
+        # the open book on the table with pencils
+        (2.8, lambda t: caption(pan(E / "4620382703_06.jpg", t, (0.55, 0.45), (0.5, 0.5), 1.5, 1.2),
+                                ["Real Faces,", "Real Moments"], ease(t * 4), y=1150)),
+        # whole family coloring
+        (2.6, lambda t: caption(pan(E / "4620382703_04.jpg", t, (0.65, 0.5), (0.45, 0.5), 1.3, 1.3),
+                                ["10 of Your Photos"], ease(t * 4), y=1200, sub="printed book or PDF")),
+        (2.4, end_card(lambda: pan(E / "4620382703_02.jpg", 0, (0.5, 0.5), (0.5, 0.5), 1.25, 1.25),
+                       "Personalized", "Coloring Book", "FREE SHIPPING US & CA", sub=CUSTOM)),
+    ]),
+    201: dict(listing=4620382703, scenes=[
+        # hook: grandma coloring with the granddaughter (22.12: no Christmas delivery promise)
+        (2.8, lambda t: caption(pan(E / "4620382703_06.jpg", t, (0.55, 0.5), (0.5, 0.45), 1.5, 1.2),
+                                ["A Gift for", "Grandparents"], 1.0, y=1150)),
+        # couple + dog: photo next to the page
+        (3.0, lambda t: caption(pan(E / "4620382703_12.jpg", t, (0.3, 0.5), (0.7, 0.5), 1.0, 1.0),
+                                ["Pets Welcome"], ease(t * 4), y=1220)),
+        # the open book with pencils
+        (2.8, lambda t: caption(pan(E / "4620382703_03.jpg", t, (0.45, 0.4), (0.45, 0.5), 1.5, 1.2),
+                                ["Send Photos,", "We Draw, You Color"], ease(t * 4), y=1150)),
+        # couple with the page
+        (2.6, lambda t: caption(pan(E / "4620382703_05.jpg", t, (0.4, 0.5), (0.4, 0.45), 1.2, 1.4),
+                                ["A Keepsake", "for Every Visit"], ease(t * 4), y=1150)),
+        (2.4, end_card(lambda: pan(E / "4620382703_02.jpg", 0, (0.5, 0.5), (0.5, 0.5), 1.25, 1.25),
+                       "Family Photo", "Coloring Book", "FREE SHIPPING US & CA", sub=CUSTOM)),
+    ]),
+    # 202-206: no scheduled pins -> new slots (owner decides); physical, no "by Christmas" promise after 10.12
+    202: dict(listing=4619413538, scenes=[
+        # hook: three kids doing the activities
+        (2.8, lambda t: caption(fit(E / "4619413538_02.jpg", t, 1.0, 1.04, dy=110),
+                                ["Christmas Activity", "Book for Kids 3-5"], 1.0, y=60, ship=True)),
+        # crayon on the maze
+        (2.6, lambda t: caption(pan(E / "4619413538_05.jpg", t, (0.55, 0.4), (0.5, 0.5), 1.2, 1.0),
+                                ["Mazes, Tracing", "and Coloring"], ease(t * 4), y=1150)),
+        # what's inside
+        (2.8, lambda t: caption(pan(E / "4619413538_08.jpg", t, (0.3, 0.6), (0.7, 0.6), 1.3, 1.3),
+                                ["50 Fun", "Activities"], ease(t * 4), y=1150)),
+        # cocoa, candy canes, the open book
+        (2.6, lambda t: caption(pan(E / "4619413538_01.jpg", t, (0.5, 0.35), (0.5, 0.5), 1.25, 1.0),
+                                ["Big 8.5 × 11 in", "Printed Pages"], ease(t * 4), y=1150, sub="easy for small hands")),
+        (2.4, end_card(lambda: fit(E / "4619413538_07.jpg", 0, 1.0, 1.0, dy=-255),
+                       "My First Christmas", "Activity Book", "FREE SHIPPING US & CA", sub=CUSTOM)),
+    ]),
+    203: dict(listing=4611405820, scenes=[
+        # hook: girl with the book by the fireplace
+        (2.8, lambda t: caption(pan(E / "4611405820_01.jpg", t, (0.5, 0.45), (0.5, 0.55), 1.3, 1.0),
+                                ["Cozy Coloring Book", "for Adults"], 1.0, y=60, ship=True)),
+        # 4 designs on every page
+        (3.0, lambda t: caption(pan(E / "4611405820_06.jpg", t, (0.3, 0.6), (0.7, 0.6), 1.3, 1.3),
+                                ["4 Small Designs", "on Every Page"], ease(t * 4), y=60)),
+        # hands on the light table
+        (2.6, lambda t: caption(pan(E / "4611405820_02.jpg", t, (0.55, 0.5), (0.5, 0.5), 1.2, 1.0),
+                                ["Finish One", "in One Sitting"], ease(t * 4), y=1150)),
+        # garden scenes
+        (2.6, lambda t: caption(pan(E / "4611405820_08.jpg", t, (0.3, 0.5), (0.35, 0.5), 1.3, 1.45),
+                                ["52 Home and", "Garden Scenes"], ease(t * 4), y=1150, sub="printed book 8.5 × 11 in")),
+        (2.4, end_card(lambda: pan(E / "4611405820_04.jpg", 0, (0.5, 0.45), (0.5, 0.45), 1.1, 1.1),
+                       "Cozy Moments", "Coloring Book", "FREE SHIPPING US & CA", sub=CUSTOM)),
+    ]),
+    204: dict(listing=4615547527, scenes=[
+        # hook: Rock N Roll Santa on the grey tee
+        (2.6, lambda t: caption(pan(E / "4615547527_01.jpg", t, (0.4, 0.36), (0.4, 0.4), 1.7, 1.4),
+                                ["Rock 'n' Roll", "Santa Tee"], 1.0, y=1150, ship=True)),
+        # model in light blue
+        (2.8, lambda t: caption(pan(E / "4615547527_04.jpg", t, (0.55, 0.4), (0.55, 0.55), 1.4, 1.05),
+                                ["Santa Rocks", "Christmas"], ease(t * 4), y=60)),
+        # 9 colours
+        (2.8, lambda t: caption(fit(E / "4615547527_03.jpg", t),
+                                ["9 Colors · S-5XL"], ease(t * 4), y=1220)),
+        # the print close
+        (2.6, lambda t: caption(pan(E / "4615547527_06.jpg", t, (0.5, 0.5), (0.5, 0.6), 1.7, 1.5),
+                                ["For Dads, Rockers", "and Guitar Lovers"], ease(t * 4), y=1150)),
+        (2.4, end_card(lambda: pan(E / "4615547527_05.jpg", 0, (0.27, 0.5), (0.27, 0.5), 1.4, 1.4),
+                       "Rock 'n' Roll", "Santa T-Shirt", "FREE SHIPPING US & CA", sub=CUSTOM)),
+    ]),
+    205: dict(listing=4613191071, scenes=[
+        # hook: couple with their named mugs by the fire
+        (2.8, lambda t: caption(pan(E / "4613191071_01.jpg", t, (0.62, 0.45), (0.64, 0.5), 1.35, 1.0),
+                                ["Personalized", "Latte Mug"], 1.0, y=1150, ship=True)),
+        # Merry & Bright wreath, your text
+        (2.8, lambda t: caption(pan(E / "4613191071_02.jpg", t, (0.5, 0.35), (0.5, 0.6), 1.5, 1.2),
+                                ["Your Name", "and Your Words"], ease(t * 4), y=1180)),
+        # both sides on the table
+        (2.6, lambda t: caption(pan(E / "4613191071_03.jpg", t, (0.3, 0.465), (0.7, 0.465), 2.0, 2.0),
+                                ["Tall 17 oz", "Latte Mug"], ease(t * 4), y=60)),
+        # handle view
+        (2.6, lambda t: caption(pan(E / "4613191071_05.jpg", t, (0.4, 0.5), (0.4, 0.5), 1.05, 1.0),
+                                ["A Cozy Gift", "for Her"], ease(t * 4), y=1150)),
+        (2.4, end_card(lambda: pan(E / "4613191071_01.jpg", 0, (0.64, 0.5), (0.64, 0.5), 1.0, 1.0),
+                       "Custom Text", "Latte Mug", "FREE SHIPPING US & CA", sub=CUSTOM)),
+    ]),
+    206: dict(listing=4612596949, scenes=[
+        # hook: the ornament in a hand by the tree
+        (2.8, lambda t: caption(pan(E / "4612596949_01.jpg", t, (0.45, 0.5), (0.45, 0.55), 1.3, 1.0),
+                                ["Watercolor Portrait", "Ornament"], 1.0, y=1150, ship=True)),
+        # how it works
+        (3.0, lambda t: caption(pan(E / "4612596949_06.jpg", t, (0.5, 0.48), (0.5, 0.48), 1.85, 1.6),
+                                ["Made from", "Your Photo"], ease(t * 4), y=1150, sub="portrait ready in 1-2 days")),
+        # on the tree
+        (2.6, lambda t: caption(pan(E / "4612596949_03.jpg", t, (0.5, 0.45), (0.5, 0.5), 1.25, 1.0),
+                                ["Your Names", "and Year"], ease(t * 4), y=1150)),
+        # faceted glass, details
+        (2.6, lambda t: caption(pan(E / "4612596949_09.jpg", t, (0.5, 0.45), (0.5, 0.5), 1.4, 1.15),
+                                ["Faceted Glass, 3 in"], ease(t * 4), y=1220, sub="up to 4 people, pets welcome")),
+        (2.4, end_card(lambda: pan(E / "4612596949_03.jpg", 0, (0.5, 0.45), (0.5, 0.45), 1.0, 1.0),
+                       "Couple Portrait", "Ornament", "FREE SHIPPING US & CA", sub=CUSTOM)),
     ]),
 }
 FADE = 0.35
