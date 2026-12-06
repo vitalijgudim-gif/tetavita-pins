@@ -26,6 +26,9 @@ CG = SHOP / "digital/christmas_games"
 KW = SHOP / "digital/kawaii/etsy"
 NO = SHOP / "05_Etsy_Photos/name_ornament"
 MG = SHOP / "05_Etsy_Photos/initial_mug"
+CD = SHOP / "cards"
+CZ = SHOP / "cozy_moments/03_Etsy/Digital_listing"
+CZP = SHOP / "cozy_moments/01_Исходники/png"
 
 
 def reveal(name, t, lines, sub=None, ship=False):
@@ -49,6 +52,25 @@ def reveal(name, t, lines, sub=None, ship=False):
     fr.paste(a, (x, y))
     return caption(fr, lines, 1.0, y=60, sub=sub, ship=ship)
 _cache = {}
+
+
+def flip(t, pages, l1, sub):
+    """real cozy coloring pages flipping on a cream table, one after another"""
+    from PIL import ImageFilter
+    fr = Image.new("RGB", (W, H), Z.CREAM)
+    k = min(int(t * len(pages)), len(pages) - 1)
+    p = img(CZP / f"page_{pages[k]:02d}.png")
+    ph = 1080
+    pw = round(p.width * ph / p.height)
+    x, y = (W - pw) // 2, 340
+    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rectangle([x + 10, y + 16, x + pw + 10, y + ph + 16], fill=(0, 0, 0, 70))
+    fr = Image.alpha_composite(fr.convert("RGBA"), sh.filter(ImageFilter.GaussianBlur(14))).convert("RGB")
+    fr.paste(p.resize((pw, ph), Image.LANCZOS), (x, y))
+    d = ImageDraw.Draw(fr)
+    d.text((W / 2, 70), l1, font=Z.GEO(80), fill=Z.INK, anchor="mt")
+    d.text((W / 2, 175), sub, font=Z.SEG(42), fill=Z.TERRA, anchor="mt")
+    return fr
 
 
 def img(path):
@@ -200,6 +222,69 @@ JOBS = {
                                 ["Baby's First", "Christmas"], ease(t * 4), y=1150)),
         (2.4, end_card(lambda: pan(NO / "out/4611960140_5.jpg", 0, (0.64, 0.5), (0.64, 0.5), 1.0, 1.0),
                        "Personalized", "Kids Ornament", "FREE SHIPPING US & CA")),
+    ]),
+    188: dict(listing=4627065765, scenes=[
+        # hook: the vintage Santa tag up close, pull back to the whole fan of tags
+        (2.6, lambda t: caption(pan(GT / "01_main.jpg", t, (0.45, 0.38), (0.45, 0.42), 1.75, 1.3),
+                                ["Vintage Christmas", "Gift Tags"], 1.0, y=1110, ship="INSTANT DOWNLOAD")),
+        # From Santa / North Pole / Elves tags, glide along the row
+        (3.4, lambda t: caption(pan(GT / "06_from_santa.jpg", t, (0.2, 0.56), (0.8, 0.56), 1.45, 1.45),
+                                ["From Santa", "and the Elves"], ease(t * 4), y=1180)),
+        # on a kraft paper gift
+        (2.6, lambda t: caption(pan(GT / "mock_gift_dark.jpg", t, (0.5, 0.42), (0.5, 0.48), 2.2, 1.25),
+                                ["Print, Cut, Tie"], ease(t * 4), y=1230)),
+        # coloring tags for kids
+        (2.6, lambda t: caption(pan(GT / "07_kids_color.jpg", t, (0.35, 0.58), (0.65, 0.58), 1.3, 1.3),
+                                ["Tags Kids", "Can Color"], ease(t * 4), y=1110)),
+        (2.4, end_card(lambda: pan(GT / "mock_gift_white.jpg", 0, (0.55, 0.42), (0.55, 0.42), 1.25, 1.25),
+                       "100 Vintage", "Gift Tags", "PRINTABLE PDF · INSTANT DOWNLOAD")),
+    ]),
+    189: dict(listing=4619719883, scenes=[
+        # hook: the card with the family photo, pull back to the festive table
+        (2.6, lambda t: caption(pan(CD / "main_scene_2000.jpg", t, (0.5, 0.34), (0.5, 0.42), 2.1, 1.0),
+                                ["Your Photo", "Christmas Cards"], 1.0, y=1110, ship=True)),
+        # open card: glide from the front to the message inside
+        (3.2, lambda t: caption(pan(CD / "inside-preview.jpg", t, (0.76, 0.5), (0.76, 0.47), 1.3, 1.6),
+                                ["Ready to Sign"], ease(t * 4), y=1180, sub="left side blank for your note")),
+        # the pack: 10 identical cards
+        (2.6, lambda t: caption(pan(CD / "mock-pack.jpg", t, (0.3, 0.48), (0.7, 0.48), 1.8, 1.8),
+                                ["10 Cards +", "10 Envelopes"], ease(t * 4), y=1110, sub="folded 5 × 7 in · glossy")),
+        # any photo: couple + dog
+        (2.6, lambda t: caption(pan(CD / "mock-example2.jpg", t, (0.27, 0.3), (0.27, 0.3), 2.4, 2.1),
+                                ["Family, Couple", "or Pets"], ease(t * 4), y=1150)),
+        (2.4, end_card(lambda: pan(CD / "outside-family.jpg", 0, (0.7, 0.45), (0.7, 0.45), 1.15, 1.15),
+                       "Custom Photo", "Christmas Cards", "PRINTED · FREE SHIPPING US & CA")),
+    ]),
+    190: dict(listing=4620971144, scenes=[
+        # hook: the cover photo (family + dog), pull back to the calendar
+        (2.6, lambda t: caption(pan(PC / "src/01.jpg", t, (0.16, 0.5), (0.16, 0.5), 1.3, 1.15),
+                                ["Family Photo", "Calendar 2027"], 1.0, y=1050, sub="a photo for every month", ship=True)),
+        # 12 months: glide over the grid
+        (4.0, lambda t: pan(PC / "src/04.jpg", t, (0.15, 0.52), (0.85, 0.52), 1.4, 1.4)),
+        # your photo, caption and dates
+        (2.6, lambda t: caption(pan(PC / "src/05.jpg", t, (0.2, 0.52), (0.8, 0.52), 1.5, 1.5),
+                                ["Your Family Name", "on the Cover"], ease(t * 4), y=1150)),
+        # December page
+        (2.6, lambda t: caption(pan(PC / "src/07.jpg", t, (0.73, 0.4), (0.73, 0.45), 1.4, 1.2),
+                                ["A Gift for", "Grandparents"], ease(t * 4), y=1110)),
+        (2.4, end_card(lambda: pan(PC / "src/01.jpg", 0, (0.16, 0.5), (0.16, 0.5), 1.15, 1.15),
+                       "Family Photo", "Calendar 2027", "FREE SHIPPING US & CA")),
+    ]),
+    191: dict(listing=4624058793, scenes=[
+        # (owner 6.12: rebuilt from ad photos with kids/family + our real pages, make_cozy_scenes.py)
+        # hook: girl and grandma coloring our fireplace / cat-and-dog pages, pull back from the book
+        (2.8, lambda t: caption(pan(HERE / "cozy_scenes/gm.jpg", t, (0.45, 0.58), (0.5, 0.52), 1.55, 1.0),
+                                ["Cozy Coloring", "Pages"], 1.0, y=1110, ship="INSTANT DOWNLOAD")),
+        # family coloring together at the table
+        (3.0, lambda t: caption(pan(HERE / "cozy_scenes/c5.jpg", t, (0.5, 0.45), (0.5, 0.52), 1.0, 1.25),
+                                ["Color Together"], ease(t * 4), y=60)),
+        # the real pages flipping
+        (3.4, lambda t: flip(t, [1, 5, 6, 11, 12, 22], "50 Cozy Scenes", "bold, easy lines")),
+        # top view: child's hand coloring socks + sleeping cat
+        (3.0, lambda t: caption(pan(HERE / "cozy_scenes/c4.jpg", t, (0.55, 0.55), (0.55, 0.5), 1.6, 1.25),
+                                ["Print Tonight,", "Color and Relax"], ease(t * 4), y=60, sub="US Letter and A4 PDF")),
+        (2.4, end_card(lambda: pan(CZ / "01_main.jpg", 0, (0.32, 0.36), (0.32, 0.36), 1.2, 1.2),
+                       "Cozy Moments", "Coloring Book", "PRINTABLE PDF · INSTANT DOWNLOAD")),
     ]),
 }
 FADE = 0.35
