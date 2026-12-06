@@ -24,6 +24,8 @@ MM = HERE / "mr_mrs_ads"
 PC = SHOP / "photo_calendar"
 CG = SHOP / "digital/christmas_games"
 KW = SHOP / "digital/kawaii/etsy"
+NO = SHOP / "05_Etsy_Photos/name_ornament"
+MG = SHOP / "05_Etsy_Photos/initial_mug"
 
 
 def reveal(name, t, lines, sub=None, ship=False):
@@ -159,6 +161,45 @@ JOBS = {
                                 ["51 Kawaii Animals"], ease(t * 4), y=1200, sub="US Letter and A4 PDF")),
         (2.4, end_card(lambda: pan(KW / "src/elements/Kawaii_Christmas_Animals_cover_A4.jpg", 0, (0.5, 0.42), (0.5, 0.42), 1.0, 1.0),
                        "Kawaii Christmas", "Coloring Pages", "PRINTABLE PDF · INSTANT DOWNLOAD")),
+    ]),
+    185: dict(listing=4611960140, scenes=[
+        # hook: Sophia on our tree (pin 168), push in on the ornament; top crop hides the old pin mark
+        (2.7, lambda t: caption(pan(HERE / "pins/168_4611960140.jpg", t, (0.5, 0.6), (0.5, 0.52), 1.15, 1.6),
+                                ["Name Ornament", "2026"], 1.0, y=1110, ship=True)),
+        (2.7, lambda t: caption(pan(NO / "out/4611960140_6.jpg", t, (0.3, 0.38), (0.7, 0.38), 1.15, 1.15),
+                                ["One for Every", "Family Member"], ease(t * 4), y=1150)),
+        (2.6, lambda t: caption(pan(NO / "src/4611960140_3.jpg", t, (0.35, 0.6), (0.65, 0.6), 1.15, 1.15),
+                                ["20 Letters"], ease(t * 4), y=1200, sub="your name and the year")),
+        (2.6, lambda t: caption(pan(NO / "out/4611960140_5.jpg", t, (0.64, 0.5), (0.64, 0.5), 1.0, 1.0),
+                                ["Clear Acrylic, 3 in"], ease(t * 4), y=1220, sub="red ribbon included")),
+        (2.4, end_card(lambda: pan(HERE / "pins/168_4611960140.jpg", 0, (0.5, 0.75), (0.5, 0.75), 1.45, 1.45),
+                       "Name Ornament", "2026", "FREE SHIPPING US & CA")),
+    ]),
+    186: dict(listing=4613295284, scenes=[
+        # hook: the gold E mug, front and back
+        (2.7, lambda t: caption(pan(MG / "4613295284_15.jpg", t, (0.55, 0.6), (0.55, 0.52), 1.3, 1.0),
+                                ["Gold Initial Mug", "with Name"], 1.0, y=60, ship=True)),
+        (2.8, lambda t: caption(pan(MG / "4613295284_03.jpg", t, (0.5, 0.45), (0.5, 0.6), 1.2, 1.05),
+                                ["A Mug for", "Everyone"], ease(t * 4), y=60)),
+        (2.8, lambda t: caption(pan(MG / "4613295284_04.jpg", t, (0.3, 0.5), (0.7, 0.5), 1.0, 1.0),
+                                ["Any Letter A–Z"], ease(t * 4), y=1200, sub="your name on both sides")),
+        (2.4, lambda t: caption(pan(MG / "4613295284_12.jpg", t, (0.42, 0.52), (0.58, 0.52), 1.85, 1.85),
+                                ["11 oz Ceramic Mug"], ease(t * 4), y=60)),
+        (2.4, end_card(lambda: pan(MG / "4613295284_11.jpg", 0, (0.45, 0.5), (0.45, 0.5), 1.85, 1.85),
+                       "Gold Initial", "Christmas Mug", "FREE SHIPPING US & CA")),
+    ]),
+    187: dict(listing=4611960140, scenes=[
+        # hook: Olivia wrapped with candy canes (pin 170), push in
+        (2.7, lambda t: caption(pan(HERE / "pins/170_4611960140.jpg", t, (0.5, 0.62), (0.5, 0.52), 1.15, 1.55),
+                                ["Kids Ornament", "with Name"], 1.0, y=1110, ship=True)),
+        (3.0, lambda t: caption(pan(NO / "out/4611960140_6.jpg", t, (0.7, 0.38), (0.3, 0.38), 1.15, 1.15),
+                                ["For the Whole", "Family"], ease(t * 4), y=1150)),
+        (2.6, lambda t: caption(pan(NO / "out/4611960140_2.jpg", t, (0.5, 0.38), (0.5, 0.4), 1.5, 1.2),
+                                ["A Keepsake", "for Every Year"], ease(t * 4), y=1150)),
+        (2.6, lambda t: caption(pan(NO / "out/4611960140_7.jpg", t, (0.5, 0.33), (0.5, 0.36), 1.4, 1.2),
+                                ["Baby's First", "Christmas"], ease(t * 4), y=1150)),
+        (2.4, end_card(lambda: pan(NO / "out/4611960140_5.jpg", 0, (0.64, 0.5), (0.64, 0.5), 1.0, 1.0),
+                       "Personalized", "Kids Ornament", "FREE SHIPPING US & CA")),
     ]),
 }
 FADE = 0.35
