@@ -29,6 +29,10 @@ MG = SHOP / "05_Etsy_Photos/initial_mug"
 CD = SHOP / "cards"
 CZ = SHOP / "cozy_moments/03_Etsy/Digital_listing"
 CZP = SHOP / "cozy_moments/01_Исходники/png"
+SK = SHOP / "digital/santa_kit"
+OR = SHOP / "digital/silvester_orakel"
+ZD = SHOP / "digital/zodiac_calendar/etsy"
+AB = SHOP / "раб.тетрать 1/digital/etsy"
 
 
 def reveal(name, t, lines, sub=None, ship=False):
@@ -70,6 +74,33 @@ def flip(t, pages, l1, sub):
     d = ImageDraw.Draw(fr)
     d.text((W / 2, 70), l1, font=Z.GEO(80), fill=Z.INK, anchor="mt")
     d.text((W / 2, 175), sub, font=Z.SEG(42), fill=Z.TERRA, anchor="mt")
+    return fr
+
+
+def zflip(t):
+    """the 12 real months of the printable zodiac calendar (US Letter PDF) flipping on a cream table"""
+    import fitz
+    from PIL import ImageFilter
+    global _ZDOC
+    if "_ZDOC" not in globals():
+        _ZDOC = fitz.open(SHOP / "digital/zodiac_calendar/final/Funny_Animal_Zodiac_Calendar_2027_US_Letter.pdf")
+    k = min(int(t * 12), 11) + 1
+    key = ("zpdf", k)
+    if key not in _cache:
+        pg = _ZDOC[k]
+        z = 1080 / pg.rect.height
+        pix = pg.get_pixmap(matrix=fitz.Matrix(z, z))
+        _cache[key] = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
+    p = _cache[key]
+    fr = Image.new("RGB", (W, H), Z.CREAM)
+    x, y = (W - p.width) // 2, 330
+    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rectangle([x + 10, y + 16, x + p.width + 10, y + p.height + 16], fill=(0, 0, 0, 70))
+    fr = Image.alpha_composite(fr.convert("RGBA"), sh.filter(ImageFilter.GaussianBlur(14))).convert("RGB")
+    fr.paste(p, (x, y))
+    d = ImageDraw.Draw(fr)
+    d.text((W / 2, 70), "12 Party Animals", font=Z.GEO(80), fill=Z.INK, anchor="mt")
+    d.text((W / 2, 175), "a funny animal every month", font=Z.SEG(42), fill=Z.TERRA, anchor="mt")
     return fr
 
 
@@ -285,6 +316,116 @@ JOBS = {
                                 ["Print Tonight,", "Color and Relax"], ease(t * 4), y=60, sub="US Letter and A4 PDF")),
         (2.4, end_card(lambda: pan(CZ / "01_main.jpg", 0, (0.32, 0.36), (0.32, 0.36), 1.2, 1.2),
                        "Cozy Moments", "Coloring Book", "PRINTABLE PDF · INSTANT DOWNLOAD")),
+    ]),
+    # ---- 192-198 (6.12): image pins 8.12 20:30 - 10.12 09:00 -> video, every one with life scenes (owner rule 6.12)
+    192: dict(listing=4611960140, scenes=[
+        # hook: James in the snowy window (make_name_scenes.py n3), push in
+        (2.7, lambda t: caption(pan(NO / "scenes/n3_2000.jpg", t, (0.29, 0.45), (0.29, 0.4), 1.05, 1.45),
+                                ["Kids Ornament", "with Name"], 1.0, y=1110, ship=True)),
+        # on the tree next to the puppy
+        (2.8, lambda t: caption(pan(NO / "scenes/n4_2000.jpg", t, (0.62, 0.55), (0.72, 0.4), 1.0, 1.4),
+                                ["A Stocking", "Stuffer They Keep"], ease(t * 4), y=1150)),
+        # the 20 letters
+        (2.6, lambda t: caption(pan(NO / "src/4611960140_3.jpg", t, (0.35, 0.6), (0.65, 0.6), 1.15, 1.15),
+                                ["Initial, Name", "and Year"], ease(t * 4), y=1150, sub="the initial matches the name")),
+        # one for every family member
+        (2.6, lambda t: caption(pan(NO / "out/4611960140_6.jpg", t, (0.7, 0.4), (0.3, 0.4), 1.15, 1.15),
+                                ["One for Every Kid"], ease(t * 4), y=1220)),
+        (2.4, end_card(lambda: pan(NO / "out/4611960140_2.jpg", 0, (0.5, 0.45), (0.5, 0.45), 1.15, 1.15),
+                       "Personalized", "Kids Ornament", "FREE SHIPPING US & CA")),
+    ]),
+    193: dict(listing=4627151772, scenes=[
+        # hook: girl reading her letter from Santa by the tree
+        (2.7, lambda t: caption(pan(SK / "ads/girl_letter_ad_x4.jpg", t, (0.5, 0.42), (0.5, 0.5), 1.7, 1.05),
+                                ["Letter from Santa", "with Their Name"], 1.0, y=1110, ship="INSTANT DOWNLOAD")),
+        # writing at the table: letter, Nice List, envelope
+        (2.8, lambda t: caption(pan(SK / "ads/flatlay_ad_x4.jpg", t, (0.4, 0.35), (0.55, 0.5), 1.4, 1.05),
+                                ["Type the Name,", "Print at Home"], ease(t * 4), y=60)),
+        # milk and cookies by the fireplace
+        (2.6, lambda t: caption(pan(SK / "ads/g1_ad_x4.jpg", t, (0.35, 0.6), (0.6, 0.6), 1.3, 1.3),
+                                ["Christmas Eve", "Magic"], ease(t * 4), y=60)),
+        # Nice List certificate
+        (2.6, lambda t: caption(pan(SK / "listing/03_certificate.jpg", t, (0.5, 0.45), (0.5, 0.45), 1.3, 1.45),
+                                ["Official", "Nice List"], ease(t * 4), y=1180)),
+        (2.4, end_card(lambda: pan(SK / "ads/g4_ad_x4.jpg", 0, (0.45, 0.5), (0.45, 0.5), 1.05, 1.05),
+                       "Letter from", "Santa Kit", "PRINTABLE PDF · INSTANT DOWNLOAD")),
+    ]),
+    194: dict(listing=4624076778, scenes=[
+        # hook: kids and teacher at the table with our worksheets (make_activity_scenes.py round3)
+        (2.8, lambda t: caption(pan(HERE / "activity_scenes/class_a1.jpg", t, (0.45, 0.75), (0.45, 0.55), 1.6, 1.05),
+                                ["Christmas", "Worksheets"], 1.0, y=60, ship="INSTANT DOWNLOAD")),
+        # shadow match + connect the dots
+        (2.8, lambda t: caption(pan(HERE / "activity_scenes/class_puzzle.jpg", t, (0.45, 0.7), (0.5, 0.5), 1.5, 1.05),
+                                ["Mazes, Counting", "and Tracing"], ease(t * 4), y=60)),
+        # the whole table
+        (2.8, lambda t: caption(pan(HERE / "activity_scenes/color_2.jpg", t, (0.62, 0.72), (0.5, 0.5), 1.6, 1.05),
+                                ["At Home or", "in the Classroom"], ease(t * 4), y=60)),
+        (2.6, lambda t: caption(pan(AB / "02_peek_inside.jpg", t, (0.3, 0.6), (0.7, 0.6), 1.35, 1.35),
+                                ["50 Activity", "Pages"], ease(t * 4), y=1150, sub="US Letter and A4 PDF")),
+        (2.4, end_card(lambda: pan(AB / "01_main.jpg", 0, (0.35, 0.4), (0.35, 0.4), 1.3, 1.3),
+                       "My First Christmas", "Activity Book", "PRINTABLE PDF · INSTANT DOWNLOAD")),
+    ]),
+    195: dict(listing=4632276995, scenes=[
+        # hook: the cards on the party plate with a sparkler
+        (2.7, lambda t: caption(pan(OR / "pin_src/pin_table.jpg", t, (0.5, 0.5), (0.5, 0.5), 1.35, 1.0),
+                                ["New Year's Eve", "Party Game"], 1.0, y=60, ship="INSTANT DOWNLOAD")),
+        # how it works
+        (2.8, lambda t: caption(pan(OR / "listing/02_how.jpg", t, (0.3, 0.53), (0.3, 0.53), 1.4, 1.5),
+                                ["First 3 Words", "= Your 2027"], ease(t * 4), y=60)),
+        # 4 designs on the table
+        (2.6, lambda t: caption(pan(OR / "listing/03_motifs_kraft.jpg", t, (0.3, 0.6), (0.7, 0.6), 1.3, 1.3),
+                                ["Every Guest", "Gets a Card"], ease(t * 4), y=1150, sub="12 different grids")),
+        # 4 languages
+        (2.6, lambda t: caption(pan(OR / "listing/06_languages.jpg", t, (0.7, 0.6), (0.3, 0.6), 1.3, 1.3),
+                                ["EN · DE · NL · FR"], ease(t * 4), y=1180, sub="other languages on request")),
+        (2.4, end_card(lambda: pan(OR / "pin_src/pin_hero.jpg", 0, (0.5, 0.4), (0.5, 0.4), 1.0, 1.0),
+                       "New Year's Eve", "Oracle 2027", "PRINTABLE PDF · INSTANT DOWNLOAD")),
+    ]),
+    196: dict(listing=4626863490, scenes=[
+        # hook: friends laughing at the Leo page on the wall (make_zodiac_pdf_scenes.py z2)
+        (2.8, lambda t: caption(pan(HERE / "zodiac_pdf_scenes/z2.jpg", t, (0.72, 0.42), (0.56, 0.45), 1.0, 1.0),
+                                ["Funny Animal", "Calendar 2027"], 1.0, y=1110, ship="INSTANT DOWNLOAD")),
+        # printed pages on the gift table
+        (2.8, lambda t: caption(pan(HERE / "zodiac_pdf_scenes/z4.jpg", t, (0.6, 0.35), (0.6, 0.42), 1.6, 1.2),
+                                ["Print Tonight,", "Gift Tomorrow"], ease(t * 4), y=1150)),
+        # the 12 months
+        (3.0, lambda t: zflip(t)),
+        # December page on the wall
+        (2.6, lambda t: caption(pan(HERE / "zodiac_pdf_scenes/z1.jpg", t, (0.52, 0.28), (0.52, 0.4), 1.7, 1.2),
+                                ["A Laugh", "Every Month"], ease(t * 4), y=1110, sub="US Letter, A4 + desk 5×7")),
+        (2.4, end_card(lambda: pan(ZD / "07_print_at_home.jpg", 0, (0.3, 0.5), (0.3, 0.5), 1.05, 1.05),
+                       "Printable", "Calendar 2027", "PRINTABLE PDF · INSTANT DOWNLOAD")),
+    ]),
+    197: dict(listing=4623325332, scenes=[
+        # hook: our panda train page in a gift box (make_kawaii_scenes.py c3)
+        (2.7, lambda t: caption(pan(HERE / "kawaii_scenes/c3.jpg", t, (0.5, 0.45), (0.5, 0.55), 1.35, 1.0),
+                                ["Christmas Eve", "Box Idea"], 1.0, y=1110, ship="INSTANT DOWNLOAD")),
+        # grandma and girl coloring
+        (2.8, lambda t: caption(pan(HERE / "kawaii_scenes/c1.jpg", t, (0.55, 0.5), (0.68, 0.5), 1.3, 1.1),
+                                ["Print It, Color It!"], ease(t * 4), y=1220)),
+        # page colours itself in
+        (2.6, lambda t: reveal("dog", t, ["51 Kawaii Animals"])),
+        # couple with the finished page
+        (2.6, lambda t: caption(pan(HERE / "kawaii_scenes/c6.jpg", t, (0.3, 0.45), (0.38, 0.5), 1.4, 1.05),
+                                ["For Kids, Teens", "and Grown-Ups"], ease(t * 4), y=1150)),
+        (2.4, end_card(lambda: pan(HERE / "kawaii_scenes/c2.jpg", 0, (0.4, 0.4), (0.4, 0.4), 1.05, 1.05),
+                       "Kawaii Christmas", "Coloring Pages", "PRINTABLE PDF · INSTANT DOWNLOAD")),
+    ]),
+    198: dict(listing=4627151772, scenes=[
+        # hook: grandma with three grandkids holding their letters
+        (2.7, lambda t: caption(pan(SK / "ads/v3_ad_x4.jpg", t, (0.5, 0.4), (0.5, 0.5), 1.45, 1.0),
+                                ["A Santa Letter", "for Every Grandkid"], 1.0, y=1110, ship="INSTANT DOWNLOAD")),
+        # type each name
+        (2.8, lambda t: caption(pan(SK / "listing/02_personalize.jpg", t, (0.27, 0.42), (0.27, 0.55), 1.3, 1.15),
+                                ["Type Each Name"], ease(t * 4), y=60, sub="print as many as you need")),
+        # grandma hands out the letters
+        (2.8, lambda t: caption(pan(SK / "ads/family1_ad_x4.jpg", t, (0.35, 0.5), (0.55, 0.5), 1.35, 1.05),
+                                ["Christmas Morning", "Surprise"], ease(t * 4), y=60)),
+        # everything in the kit
+        (2.6, lambda t: caption(pan(SK / "listing/04_everything.jpg", t, (0.3, 0.5), (0.7, 0.5), 1.5, 1.5),
+                                ["10-Page Kit"], ease(t * 4), y=1200, sub="letter, Nice List, envelope, tags")),
+        (2.4, end_card(lambda: pan(SK / "ads/g3_ad_x4.jpg", 0, (0.6, 0.45), (0.6, 0.45), 1.05, 1.05),
+                       "Santa Letters", "for Grandkids", "PRINTABLE PDF · INSTANT DOWNLOAD")),
     ]),
 }
 FADE = 0.35

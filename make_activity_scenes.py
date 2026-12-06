@@ -30,7 +30,7 @@ def page(_k, n, h, wm=False):
 
 R.page = page
 
-if __name__ == "__main__" and "book" not in sys.argv:
+if __name__ == "__main__" and "book" not in sys.argv and "round3" not in sys.argv:
     out = HERE / "activity_scenes"
     out.mkdir(exist_ok=True)
     for i, (name, pages) in enumerate(PICK.items()):
@@ -85,3 +85,18 @@ def book_scenes():
 
 if __name__ == "__main__" and "book" in sys.argv:
     book_scenes()
+
+
+# ---- 3rd round (6.12, video pin 9.12 12:00): other NL scenes with blank sheets, other pages of the book.
+# The listing allows "one family or one classroom", so classroom scenes are fine here.
+#     python make_activity_scenes.py round3   -> activity_scenes/class_a1.jpg, class_puzzle.jpg, color_2.jpg
+PICK3 = {"class_a1": [5, 12, 25], "class_puzzle": [30, 22], "color_2": [8, 34, 44, 47]}
+
+if __name__ == "__main__" and "round3" in sys.argv:
+    out = HERE / "activity_scenes"
+    for i, (name, pages) in enumerate(PICK3.items()):
+        n = 200 + i
+        R.SCENE_OF[n] = name
+        im = R.scene_image(dict(n=n, k="ab", scene_pages=pages, pages=pages), size=1400)
+        im.save(out / f"{name}.jpg", quality=93)
+        print(name)
