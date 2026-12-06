@@ -68,7 +68,7 @@ def end_card(t):
 
 SCENES = [
     # hook: close on the family + golden retriever in the December page, pull back to the gift table
-    (2.6, lambda t: caption(pan("p3_3000x2250", t, (0.56, 0.36), (0.56, 0.48), 3.0, 1.2),
+    (2.6, lambda t: caption(pan("p3_3000x2250", t, (0.56, 0.31), (0.56, 0.48), 2.7, 1.2),
                             ["Photo Calendar", "2027"], 1.0, y=1110, ship=True)),
     # 12 months of your photos (pin 165, has its own title)
     (3.2, months),
