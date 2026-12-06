@@ -21,6 +21,31 @@ W, H, FPS = Z.W, Z.H, Z.FPS
 ease, lerp, clamp, caption = Z.ease, Z.lerp, Z.clamp, Z.caption
 GT = SHOP / "digital/gift_tags/listing"
 MM = HERE / "mr_mrs_ads"
+PC = SHOP / "photo_calendar"
+CG = SHOP / "digital/christmas_games"
+KW = SHOP / "digital/kawaii/etsy"
+
+
+def reveal(name, t, lines, sub=None, ship=False):
+    """a real kawaii page on a cream table: line art colours itself in with a diagonal wipe"""
+    from PIL import ImageFilter
+    fr = Image.new("RGB", (W, H), Z.CREAM)
+    line = img(KW / f"src/pages/{name}.png")
+    col = img(KW / f"src/pages/{name}_coloured.png")
+    ph = 1060
+    pw = round(line.width * ph / line.height)
+    x, y = (W - pw) // 2, 400
+    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rectangle([x + 10, y + 16, x + pw + 10, y + ph + 16], fill=(0, 0, 0, 70))
+    fr = Image.alpha_composite(fr.convert("RGBA"), sh.filter(ImageFilter.GaussianBlur(14))).convert("RGB")
+    a, b = line.resize((pw, ph), Image.LANCZOS), col.resize((pw, ph), Image.LANCZOS)
+    e = ease(clamp((t - 0.22) / 0.6))
+    edge = lerp(-0.35, 1.35, e) * (pw + ph)
+    m = Image.new("L", (pw, ph), 0)
+    ImageDraw.Draw(m).polygon([(0, 0), (edge, 0), (edge - ph, ph), (0, ph)], fill=255)
+    a.paste(b, (0, 0), m.filter(ImageFilter.GaussianBlur(18)))
+    fr.paste(a, (x, y))
+    return caption(fr, lines, 1.0, y=60, sub=sub, ship=ship)
 _cache = {}
 
 
@@ -94,6 +119,46 @@ JOBS = {
                                 ["A Keepsake", "for Years"], ease(t * 4), y=1150)),
         (2.4, end_card(lambda: pan(MM / "m1_nocap.jpg", 0, (0.5, 0.42), (0.5, 0.42), 1.0, 1.0),
                        "Mr and Mrs", "Ornament", "FREE SHIPPING US & CA")),
+    ]),
+    182: dict(listing=4620971144, scenes=[
+        # hook: the July page with the family photo, pull back
+        (2.6, lambda t: caption(pan(PC / "src/06.jpg", t, (0.78, 0.42), (0.78, 0.45), 1.55, 1.25),
+                                ["Family Photo", "Calendar 2027"], 1.0, y=1110, ship=True)),
+        # how it works: glide across steps 1-2-3
+        (4.0, lambda t: pan(PC / "src/02.jpg", t, (0.17, 0.55), (0.83, 0.55), 1.5, 1.5)),
+        # your cover, your words
+        (2.8, lambda t: caption(pan(PC / "src/05.jpg", t, (0.5, 0.5), (0.5, 0.52), 1.5, 1.35),
+                                ["Your Names", "on the Cover"], ease(t * 4), y=1150)),
+        # the gift
+        (2.6, lambda t: caption(pan(PC / "src/07.jpg", t, (0.74, 0.42), (0.74, 0.46), 1.6, 1.3),
+                                ["A Gift for", "Grandparents"], ease(t * 4), y=1150)),
+        (2.4, end_card(lambda: pan(PC / "ads/p1_3000x2250.jpg", 0, (0.69, 0.42), (0.69, 0.42), 1.3, 1.3),
+                       "Photo Calendar", "2027", "FREE SHIPPING US & CA")),
+    ]),
+    183: dict(listing=4628251389, scenes=[
+        # hook: the bright red cover, pull back
+        (2.6, lambda t: caption(pan(CG / "listing/11_cover.jpg", t, (0.47, 0.42), (0.47, 0.48), 1.1, 1.0),
+                                ["Print at Home"], 1.0, y=1250, ship="INSTANT DOWNLOAD")),
+        # family playing at the table
+        (2.8, lambda t: caption(pan(CG / "ads/family1_ad_2000.jpg", t, (0.45, 0.35), (0.5, 0.6), 1.25, 1.1),
+                                ["Fun for the", "Whole Family"], ease(t * 4), y=60)),
+        # bingo cards
+        (2.6, lambda t: caption(pan(CG / "listing/03_bingo.jpg", t, (0.4, 0.5), (0.6, 0.5), 1.08, 1.08),
+                                ["Bingo, Quizzes", "and Puzzles"], ease(t * 4), y=1150, sub="answer keys included")),
+        # friends party
+        (2.6, lambda t: caption(pan(CG / "ads/friends1_ad_2000.jpg", t, (0.5, 0.4), (0.5, 0.55), 1.3, 1.1),
+                                ["Games for", "Grown-Ups Too"], ease(t * 4), y=60)),
+        (2.4, end_card(lambda: pan(CG / "ads/flatlay1_ad_2000.jpg", 0, (0.5, 0.42), (0.5, 0.42), 1.0, 1.0),
+                       "50 Christmas", "Party Games", "PRINTABLE PDF · INSTANT DOWNLOAD")),
+    ]),
+    184: dict(listing=4623325332, scenes=[
+        (2.9, lambda t: reveal("dog", t, ["Christmas", "Coloring Pages"], ship="INSTANT DOWNLOAD")),
+        (2.6, lambda t: reveal("goat_tree", t, ["Print It, Color It!"])),
+        (2.6, lambda t: reveal("panda_train", t, ["For Kids, Teens", "and Grown-Ups"])),
+        (2.8, lambda t: caption(pan(KW / "updated/etsy_2_inside.jpg", t, (0.5, 0.5), (0.5, 0.5), 1.0, 1.0),
+                                ["51 Kawaii Animals"], ease(t * 4), y=1200, sub="US Letter and A4 PDF")),
+        (2.4, end_card(lambda: pan(KW / "src/elements/Kawaii_Christmas_Animals_cover_A4.jpg", 0, (0.5, 0.42), (0.5, 0.42), 1.0, 1.0),
+                       "Kawaii Christmas", "Coloring Pages", "PRINTABLE PDF · INSTANT DOWNLOAD")),
     ]),
 }
 FADE = 0.35
